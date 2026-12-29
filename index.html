@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petrol Point</title>
+<style>
+body{font-family:Arial;text-align:center;background:#111;color:white;padding:40px}
+h1{color:#00ff88}
+.box{background:#222;padding:20px;border-radius:15px;margin:20px auto;max-width:350px}
+input,button{width:90%;padding:15px;margin:10px;border-radius:10px;border:none;font-size:18px}
+button{background:#00ff88;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>⛽ Petrol Point</h1>
+<div class="box">
+<p>Petrol Price (1 Litre)</p>
+<input id="price" type="number" placeholder="Price enter chey">
+<p>Amount (₹)</p>
+<input id="amount" type="number" placeholder="Amount enter chey">
+<button onclick="calc()">Calculate</button>
+<h2 id="result"></h2>
+</div>
+<script>
+function calc(){
+let p=document.getElementById('price').value;
+let a=document.getElementById('amount').value;
+let litres=(a/p).toFixed(2);
+document.getElementById('result').innerText=litres+" Litres vastundi";
+}
+</script>
+</body>
+</html>
