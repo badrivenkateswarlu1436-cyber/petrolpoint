@@ -24,7 +24,7 @@ select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px soli
 <body>
 
 <h1>⛽ Petrol Point</h1>
-<p class="sub">Meeku em kavali? Category select cheyandi</p>
+<p class="sub">1. Category select cheyandi</p>
 
 <div class="grid">
 <div class="cat" id="cat-petrol" onclick="setMode('petrol')"><span>⛽</span>Petrol Bunk</div>
@@ -36,15 +36,15 @@ select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px soli
 </div>
 
 <div class="card">
-<p id="locationText">📍 Mundhu mee location teesukondi</p>
-<button class="blue" onclick="getLocation()">📍 Na Location Teesuko</button>
+<h3>2. Mee location ivvandi 📍</h3>
+<p id="locationText">Location isthe mee daggara unnavi mundhu chupistham</p>
+<button class="blue" onclick="getLocation()">📍 Location Permission Ivvu</button>
 </div>
 
 <div id="list"></div>
 
 <script>
 const PRICES={Petrol:108,Diesel:95};
-
 const DATA={
 petrol:[
 {name:"Sri Venkateswara Petrol Bunk",area:"Nandyal",lat:15.4786,lng:78.4836,phone:"919999999999"},
@@ -68,113 +68,62 @@ towing:[
 {name:"Highway Recovery Service",area:"Nandyal Highway",lat:15.4980,lng:78.5020,phone:"919999999999",info:"🚛 24 Hours Service"}
 ]
 };
-
 let myLat=null,myLng=null,selected=-1,mode="petrol";
-
-function setMode(m){
- mode=m;selected=-1;
- document.querySelectorAll(".cat").forEach(c=>c.classList.remove("active"));
- document.getElementById("cat-"+m).classList.add("active");
- showList();
-}
-
-function getLocation(){
- navigator.geolocation.getCurrentPosition(p=>{
-  myLat=p.coords.latitude;myLng=p.coords.longitude;
-  document.getElementById("locationText").innerHTML="✅ Location dorikindi";
-  showList();
- },()=>alert("Location permission ivvandi"));
-}
-
-function distKm(a,b,c,d){
- const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;
- const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;
- return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
-}
-
-function deliveryCharge(dist,litres){
- let c=20+(dist*10);
- if(litres>=5)c-=10;
- return Math.round(c);
-}
-
+function setMode(m){mode=m;selected=-1;document.querySelectorAll(".cat").forEach(c=>c.classList.remove("active"));document.getElementById("cat-"+m).classList.add("active");showList();}
+function getLocation(){navigator.geolocation.getCurrentPosition(p=>{myLat=p.coords.latitude;myLng=p.coords.longitude;document.getElementById("locationText").innerHTML="✅ Location dorikindi, daggara unnavi chupisthunnam";showList();},()=>alert("Location permission ivvandi"));}
+function distKm(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
+function deliveryCharge(dist,litres){let c=20+(dist*10);if(litres>=5)c-=10;return Math.round(c);}
 function selectBunk(i){selected=i;showList();}
-
 function showList(){
  if(mode==="emergency"){
-  document.getElementById("list").innerHTML=`
-  <div class="card" style="border:2px solid #d32f2f">
-   <h3>🚨 Emergency lo unnara?</h3>
-   <button class="emergencyBtn red" onclick="location.href='tel:108'">🚑 Ambulance - 108 ki Call</button>
-   <button class="emergencyBtn blue" onclick="location.href='tel:112'">👮 Police - 112 ki Call</button>
-   <button class="emergencyBtn" onclick="setMode('mechanic')">🔧 Mechanic Kavali</button>
-   <button class="emergencyBtn purple" onclick="setMode('puncture')">🛞 Puncture Ayindi</button>
-   <button class="emergencyBtn grey" onclick="setMode('towing')">🚛 Towing Kavali</button>
-  </div>`;
-  return;
+  document.getElementById("list").innerHTML=`<div class="card" style="border:2px solid #d32f2f"><h3>🚨 Emergency lo unnara?</h3>
+  <button class="emergencyBtn red" onclick="location.href='tel:108'">🚑 Ambulance - 108 ki Call</button>
+  <button class="emergencyBtn blue" onclick="location.href='tel:112'">👮 Police - 112 ki Call</button>
+  <button class="emergencyBtn" onclick="setMode('mechanic')">🔧 Mechanic Kavali</button>
+  <button class="emergencyBtn purple" onclick="setMode('puncture')">🛞 Puncture Ayindi</button>
+  <button class="emergencyBtn grey" onclick="setMode('towing')">🚛 Towing Kavali</button></div>`;return;
  }
-
- let list=DATA[mode].map((b,i)=>({...b,i,dist:myLat===null?3:distKm(myLat,myLng,b.lat,b.lng)}))
- .sort((a,b)=>a.dist-b.dist);
-
- document.getElementById("list").innerHTML=list.map((b,n)=>{
+ if(myLat===null){
+  document.getElementById("list").innerHTML=`<div class="card" style="text-align:center"><h3>👆 Mundhu location ivvandi</h3><p>Appudu mee daggara unnavi detect chesi mundhu chupistham</p></div>`;return;
+ }
+ let list=DATA[mode].map((b,i)=>({...b,i,dist:distKm(myLat,myLng,b.lat,b.lng)})).sort((a,b)=>a.dist-b.dist);
+ document.getElementById("list").innerHTML=`<h3>3. Mee daggara unnavi 👇</h3>`+list.map((b,n)=>{
   let sel=selected===b.i,box="";
-
-  if(mode==="petrol" && sel){
-   box=`<hr>
-   <label><b>Petrol aa Diesel aa?</b></label>
-   <select id="fuel" onchange="calculate(${b.dist})">
-     <option>Petrol</option><option>Diesel</option>
-   </select>
+  if(mode==="petrol"&&sel){
+   box=`<hr><label><b>Petrol aa Diesel aa?</b></label>
+   <select id="fuel" onchange="calculate(${b.dist})"><option>Petrol</option><option>Diesel</option></select>
    <label><b>Enni litres?</b></label>
    <input id="litres" type="number" value="5" min="1" oninput="calculate(${b.dist})">
    <div id="bill"></div>
    <button class="green" onclick="orderWhatsApp(${b.i},${b.dist})">WhatsApp lo Order Chey</button>`;
   }
-
-  return `<div class="card ${sel?'selected':''}">
-   <h3>${n===0?'⭐ Daggara: ':''}${b.name}</h3>
-   <p>📍 ${b.area} • ${b.dist.toFixed(1)} KM dooram</p>
-   ${b.info?`<p>${b.info}</p>`:""}
-   <button onclick="location.href='tel:+${b.phone}'">📞 Call</button>
-   <button class="purple" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}','_blank')">🧭 Directions</button>
-   ${mode==="petrol"?`<button onclick="selectBunk(${b.i})">${sel?'✅ Select Ayindi':'Ee Bunk Select Chey'}</button>`:""}
-   ${box}
-  </div>`;
+  return `<div class="card ${sel?'selected':''}"><h3>${n===0?'⭐ Anniti kanna daggara: ':''}${b.name}</h3>
+  <p>📍 ${b.area} • ${b.dist.toFixed(1)} KM dooram</p>${b.info?`<p>${b.info}</p>`:""}
+  <button onclick="location.href='tel:+${b.phone}'">📞 Call</button>
+  <button class="purple" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}','_blank')">🧭 Directions</button>
+  ${mode==="petrol"?`<button onclick="selectBunk(${b.i})">${sel?'✅ Select Ayindi':'Ee Bunk Select Chey'}</button>`:""}${box}</div>`;
  }).join("");
-
- if(mode==="petrol" && selected!==-1){
-  let b=list.find(x=>x.i===selected);
-  calculate(b.dist);
- }
+ if(mode==="petrol"&&selected!==-1){let b=list.find(x=>x.i===selected);calculate(b.dist);}
 }
-
 function calculate(dist){
  const fuel=document.getElementById("fuel").value;
  const litres=Number(document.getElementById("litres").value)||1;
  const delivery=deliveryCharge(dist,litres);
- const amount=litres*PRICES[fuel];
- const total=amount+delivery;
- document.getElementById("bill").innerHTML=
- `<p>${fuel} ${litres}L × ₹${PRICES[fuel]} = ₹${amount}</p>
-  <p>🚚 Delivery charge = ₹${delivery}</p>
-  <p class="total">Total = ₹${total}</p>`;
+ const amount=litres*PRICES[fuel],total=amount+delivery;
+ document.getElementById("bill").innerHTML=`<p>${fuel} ${litres}L × ₹${PRICES[fuel]} = ₹${amount}</p><p>🚚 Delivery charge = ₹${delivery}</p><p class="total">Total = ₹${total}</p>`;
  return{fuel,litres,delivery,total};
 }
-
 function orderWhatsApp(i,dist){
  const b=DATA.petrol[i],bill=calculate(dist);
- let loc=myLat===null?"Location ivvaledu":`https://maps.google.com/?q=${myLat},${myLng}`;
  let msg=`Anna, naaku ${bill.fuel} delivery kavali.
 Bunk: ${b.name}
 Litres: ${bill.litres}L
 Distance: ${dist.toFixed(1)} KM
 Delivery charge: ₹${bill.delivery}
 Total: ₹${bill.total}
-Na location: ${loc}`;
+Na location: https://maps.google.com/?q=${myLat},${myLng}`;
  window.open(`https://wa.me/${b.phone}?text=${encodeURIComponent(msg)}`,"_blank");
 }
-
 setMode("petrol");
 </script>
 </body>
