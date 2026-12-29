@@ -38,12 +38,10 @@ select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px soli
 <div class="card"><h3 id="step2"></h3><p id="locationText"></p>
 <button class="blue" id="locBtn" onclick="getLocation()"></button></div>
 <div id="list"></div>
-
 <script>
 const PRICES={Petrol:108,Diesel:95};
 const UPI_ID="YOURUPI@okaxis";
 let lang="en",myLat=null,myLng=null,selected=-1,mode="petrol",currentBill=null,payment="cod";
-
 const T={
 en:{selectLang:"Select Language:",step1:"1. Select Category",step2:"2. Give Your Location 📍",locText:"Give location, we will show nearest places first",locBtn:"📍 Give Location Permission",locDone:"✅ Location found, showing nearest places",locAlert:"Please give location permission",giveFirst:"👆 Give Location First",giveFirstSub:"Then we will detect and show nearest places",near:"3. Near You 👇",nearest:"⭐ Nearest: ",km:"KM away",call:"📞 Call Now",directions:"🧭 Directions",select:"Select This",selected:"✅ Selected",fuel:"Select Fuel",qty:"How many litres?",order:"Order on WhatsApp",emergencyTitle:"🚨 Are you in Emergency?",ambulance:"🚑 Ambulance - Call 108",police:"👮 Police - Call 112",needMechanic:"🔧 I Need Mechanic",punctureDone:"🛞 Puncture Happened",needTowing:"🚛 I Need Towing",billTitle:"🧾 Bill Details",base:"Base Delivery Charge",distCharge:"Distance Charge",subtotal:"Delivery Subtotal",discount:"Discount (5 litres or more)",noDiscount:"Discount",finalDelivery:"Final Delivery Charge",fuelAmount:"Fuel Amount",total:"Total Amount",payTitle:"💳 Payment Method",cod:"💵 Cash on Delivery - Pay after petrol comes",upi:"📱 UPI - PhonePe / GPay / Paytm",payNow:"📱 Pay Now via UPI App",cats:{petrol:"Petrol Bunk",ev:"EV Charging",mechanic:"Mechanic",puncture:"Puncture",towing:"Towing",emergency:"Emergency"}},
 te:{selectLang:"భాష ఎంచుకోండి:",step1:"1. కేటగిరీ ఎంచుకోండి",step2:"2. మీ లొకేషన్ ఇవ్వండి 📍",locText:"లొకేషన్ ఇస్తే దగ్గరలో ఉన్నవి ముందు చూపిస్తాం",locBtn:"📍 లొకేషన్ పర్మిషన్ ఇవ్వండి",locDone:"✅ లొకేషన్ దొరికింది, దగ్గరలో ఉన్నవి చూపిస్తున్నాం",locAlert:"దయచేసి లొకేషన్ పర్మిషన్ ఇవ్వండి",giveFirst:"👆 ముందు లొకేషన్ ఇవ్వండి",giveFirstSub:"అప్పుడు దగ్గరలో ఉన్నవి గుర్తించి ముందు చూపిస్తాం",near:"3. మీ దగ్గరలో ఉన్నవి 👇",nearest:"⭐ అన్నిటికన్నా దగ్గర: ",km:"KM దూరం",call:"📞 ఇప్పుడే కాల్ చేయండి",directions:"🧭 దారి చూపించు",select:"ఇదే కావాలి",selected:"✅ ఎంచుకున్నారు",fuel:"పెట్రోల్ ఆ డీజిల్ ఆ?",qty:"ఎన్ని లీటర్లు?",order:"WhatsApp లో ఆర్డర్ చేయండి",emergencyTitle:"🚨 ఎమర్జెన్సీలో ఉన్నారా?",ambulance:"🚑 అంబులెన్స్ - 108 కి కాల్",police:"👮 పోలీస్ - 112 కి కాల్",needMechanic:"🔧 మెకానిక్ కావాలి",punctureDone:"🛞 పంక్చర్ అయింది",needTowing:"🚛 టోయింగ్ కావాలి",billTitle:"🧾 బిల్ వివరాలు",base:"బేస్ డెలివరీ ఛార్జ్",distCharge:"దూరం ఛార్జ్",subtotal:"డెలివరీ మొత్తం",discount:"డిస్కౌంట్ (5 లీటర్లు లేదా ఎక్కువ)",noDiscount:"డిస్కౌంట్",finalDelivery:"ఫైనల్ డెలివరీ ఛార్జ్",fuelAmount:"ఇంధనం మొత్తం",total:"మొత్తం చెల్లించాలి",payTitle:"💳 పేమెంట్ విధానం",cod:"💵 క్యాష్ ఆన్ డెలివరీ - పెట్రోల్ వచ్చాక డబ్బులు ఇవ్వండి",upi:"📱 UPI - PhonePe / GPay / Paytm",payNow:"📱 UPI యాప్ లో ఇప్పుడే పే చేయండి",cats:{petrol:"పెట్రోల్ బంక్",ev:"EV ఛార్జింగ్",mechanic:"మెకానిక్",puncture:"పంక్చర్",towing:"టోయింగ్",emergency:"ఎమర్జెన్సీ"}}
@@ -62,83 +60,67 @@ function getLocation(){navigator.geolocation.getCurrentPosition(p=>{myLat=p.coor
 function distKm(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
 function selectBunk(i){selected=i;render();}
 function setPayment(p,dist){payment=p;calculate(dist);}
-function render(){
- const t=T[lang];
- document.getElementById("langLabel").innerText=t.selectLang;
- document.getElementById("lang-en").classList.toggle("active",lang==="en");
- document.getElementById("lang-te").classList.toggle("active",lang==="te");
- document.getElementById("step1").innerText=t.step1;
- document.getElementById("step2").innerText=t.step2;
- document.getElementById("locationText").innerText=myLat===null?t.locText:t.locDone;
- document.getElementById("locBtn").innerText=t.locBtn;
- document.getElementById("categories").innerHTML=Object.keys(ICONS).map(k=>`<div class="cat ${mode===k?'active':''}" onclick="setMode('${k}')"><span>${ICONS[k]}</span>${t.cats[k]}</div>`).join("");
- showList();
-}
-function showList(){
- const t=T[lang];
- if(mode==="emergency"){
-  document.getElementById("list").innerHTML=`<div class="card" style="border:2px solid #d32f2f"><h3>${t.emergencyTitle}</h3>
-  <button class="emergencyBtn red" onclick="location.href='tel:108'">${t.ambulance}</button>
-  <button class="emergencyBtn blue" onclick="location.href='tel:112'">${t.police}</button>
-  <button class="emergencyBtn" onclick="setMode('mechanic')">${t.needMechanic}</button>
-  <button class="emergencyBtn purple" onclick="setMode('puncture')">${t.punctureDone}</button>
-  <button class="emergencyBtn grey" onclick="setMode('towing')">${t.needTowing}</button></div>`;return;
- }
- if(myLat===null){
-  document.getElementById("list").innerHTML=`<div class="card" style="text-align:center"><h3>${t.giveFirst}</h3><p>${t.giveFirstSub}</p></div>`;return;
- }
- let list=DATA[mode].map((b,i)=>({...b,i,dist:distKm(myLat,myLng,b.lat,b.lng)})).sort((a,b)=>a.dist-b.dist);
- document.getElementById("list").innerHTML=`<h3>${t.near}</h3>`+list.map((b,n)=>{
-  let sel=selected===b.i,box="";
-  if(mode==="petrol"&&sel){
-   box=`<hr><label><b>${t.fuel}</b></label>
-   <select id="fuel" onchange="calculate(${b.dist})"><option>Petrol</option><option>Diesel</option></select>
-   <label><b>${t.qty}</b></label>
-   <input id="litres" type="number" value="5" min="1" oninput="calculate(${b.dist})">
-   <div id="bill"></div>
-   <div class="pay"><b>${t.payTitle}</b>
-   <label><input type="radio" name="pay" ${payment==="cod"?"checked":""} onchange="setPayment('cod',${b.dist})"> ${t.cod}</label>
-   <label><input type="radio" name="pay" ${payment==="upi"?"checked":""} onchange="setPayment('upi',${b.dist})"> ${t.upi}</label>
-   <div id="payBtn"></div></div>
-   <button class="green" onclick="orderWhatsApp(${b.i},${b.dist})">${t.order}</button>`;
-  }
-  return `<div class="card ${sel?'selected':''}"><h3>${n===0?t.nearest:''}${b.name}</h3>
-  <p>📍 ${b.area} • ${b.dist.toFixed(1)} ${t.km}</p>${b.info?`<p>${b.info}</p>`:""}
-  <button onclick="location.href='tel:+${b.phone}'">${t.call}</button>
-  <button class="purple" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}','_blank')">${t.directions}</button>
-  ${mode==="petrol"?`<button onclick="selectBunk(${b.i})">${sel?t.selected:t.select}</button>`:""}${box}</div>`;
- }).join("");
- if(mode==="petrol"&&selected!==-1){let b=list.find(x=>x.i===selected);calculate(b.dist);}
-}
-function calculate(dist){
- const t=T[lang];
- const fuel=document.getElementById("fuel").value;
- const litres=Number(document.getElementById("litres").value)||1;
- const base=20,distCharge=Math.round(dist*10),subtotal=base+distCharge;
- const discount=litres>=5?10:0,delivery=subtotal-discount;
- const amount=litres*PRICES[fuel],total=amount+delivery;
- currentBill={fuel,litres,delivery,total};
- document.getElementById("bill").innerHTML=`<div class="bill">
- <p><b>${t.billTitle}</b></p>
- <p>${fuel} ${litres}L × ₹${PRICES[fuel]} = ₹${amount}</p><hr>
- <p>${t.base} = ₹${base}</p>
- <p>${t.distCharge} (${dist.toFixed(1)} KM × ₹10) = ₹${distCharge}</p>
- <p>${t.subtotal} = ₹${subtotal}</p>
- <p>${discount>0?t.discount:t.noDiscount} = -₹${discount}</p>
- <p><b>${t.finalDelivery} = ₹${delivery}</b></p><hr>
- <p>${t.fuelAmount} ₹${amount} + ${t.finalDelivery} ₹${delivery}</p>
- <p class="total">${t.total} = ₹${total}</p></div>`;
- const payBtn=document.getElementById("payBtn");
- if(payBtn){payBtn.innerHTML=payment==="upi"?`<button class="blue" onclick="payUPI()">${t.payNow} ₹${total}</button>`:"";}
- return currentBill;
-}
-function payUPI(){
- location.href=`upi://pay?pa=${UPI_ID}&pn=PetrolPoint&am=${currentBill.total}&cu=INR&tn=PetrolPointOrder`;
-}
-function orderWhatsApp(i,dist){
- const b=DATA.petrol[i],bill=calculate(dist);
- const payText=payment==="cod"?"Cash on Delivery":"UPI";
- let msg=`Anna, naaku ${bill.fuel} delivery kavali.
+function render(){const t=T[lang];
+document.getElementById("langLabel").innerText=t.selectLang;
+document.getElementById("lang-en").classList.toggle("active",lang==="en");
+document.getElementById("lang-te").classList.toggle("active",lang==="te");
+document.getElementById("step1").innerText=t.step1;
+document.getElementById("step2").innerText=t.step2;
+document.getElementById("locationText").innerText=myLat===null?t.locText:t.locDone;
+document.getElementById("locBtn").innerText=t.locBtn;
+document.getElementById("categories").innerHTML=Object.keys(ICONS).map(k=>`<div class="cat ${mode===k?'active':''}" onclick="setMode('${k}')"><span>${ICONS[k]}</span>${t.cats[k]}</div>`).join("");
+showList();}
+function showList(){const t=T[lang];
+if(mode==="emergency"){document.getElementById("list").innerHTML=`<div class="card" style="border:2px solid #d32f2f"><h3>${t.emergencyTitle}</h3>
+<button class="emergencyBtn red" onclick="location.href='tel:108'">${t.ambulance}</button>
+<button class="emergencyBtn blue" onclick="location.href='tel:112'">${t.police}</button>
+<button class="emergencyBtn" onclick="setMode('mechanic')">${t.needMechanic}</button>
+<button class="emergencyBtn purple" onclick="setMode('puncture')">${t.punctureDone}</button>
+<button class="emergencyBtn grey" onclick="setMode('towing')">${t.needTowing}</button></div>`;return;}
+if(myLat===null){document.getElementById("list").innerHTML=`<div class="card" style="text-align:center"><h3>${t.giveFirst}</h3><p>${t.giveFirstSub}</p></div>`;return;}
+let list=DATA[mode].map((b,i)=>({...b,i,dist:distKm(myLat,myLng,b.lat,b.lng)})).sort((a,b)=>a.dist-b.dist);
+document.getElementById("list").innerHTML=`<h3>${t.near}</h3>`+list.map((b,n)=>{
+let sel=selected===b.i,box="";
+if(mode==="petrol"&&sel){box=`<hr><label><b>${t.fuel}</b></label>
+<select id="fuel" onchange="calculate(${b.dist})"><option>Petrol</option><option>Diesel</option></select>
+<label><b>${t.qty}</b></label>
+<input id="litres" type="number" value="5" min="1" oninput="calculate(${b.dist})">
+<div id="bill"></div>
+<div class="pay"><b>${t.payTitle}</b>
+<label><input type="radio" name="pay" ${payment==="cod"?"checked":""} onchange="setPayment('cod',${b.dist})"> ${t.cod}</label>
+<label><input type="radio" name="pay" ${payment==="upi"?"checked":""} onchange="setPayment('upi',${b.dist})"> ${t.upi}</label>
+<div id="payBtn"></div></div>
+<button class="green" onclick="orderWhatsApp(${b.i},${b.dist})">${t.order}</button>`;}
+return `<div class="card ${sel?'selected':''}"><h3>${n===0?t.nearest:''}${b.name}</h3>
+<p>📍 ${b.area} • ${b.dist.toFixed(1)} ${t.km}</p>${b.info?`<p>${b.info}</p>`:""}
+<button onclick="location.href='tel:+${b.phone}'">${t.call}</button>
+<button class="purple" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}','_blank')">${t.directions}</button>
+${mode==="petrol"?`<button onclick="selectBunk(${b.i})">${sel?t.selected:t.select}</button>`:""}${box}</div>`;}).join("");
+if(mode==="petrol"&&selected!==-1){let b=list.find(x=>x.i===selected);calculate(b.dist);}}
+function calculate(dist){const t=T[lang];
+const fuel=document.getElementById("fuel").value;
+const litres=Number(document.getElementById("litres").value)||1;
+const base=20,distCharge=Math.round(dist*10),subtotal=base+distCharge;
+const discount=litres>=5?10:0,delivery=subtotal-discount;
+const amount=litres*PRICES[fuel],total=amount+delivery;
+currentBill={fuel,litres,delivery,total};
+document.getElementById("bill").innerHTML=`<div class="bill">
+<p><b>${t.billTitle}</b></p>
+<p>${fuel} ${litres}L × ₹${PRICES[fuel]} = ₹${amount}</p><hr>
+<p>${t.base} = ₹${base}</p>
+<p>${t.distCharge} (${dist.toFixed(1)} KM × ₹10) = ₹${distCharge}</p>
+<p>${t.subtotal} = ₹${subtotal}</p>
+<p>${discount>0?t.discount:t.noDiscount} = -₹${discount}</p>
+<p><b>${t.finalDelivery} = ₹${delivery}</b></p><hr>
+<p>${t.fuelAmount} ₹${amount} + ${t.finalDelivery} ₹${delivery}</p>
+<p class="total">${t.total} = ₹${total}</p></div>`;
+const payBtn=document.getElementById("payBtn");
+if(payBtn){payBtn.innerHTML=payment==="upi"?`<button class="blue" onclick="payUPI()">${t.payNow} ₹${total}</button>`:"";}
+return currentBill;}
+function payUPI(){location.href=`upi://pay?pa=${UPI_ID}&pn=PetrolPoint&am=${currentBill.total}&cu=INR&tn=PetrolPointOrder`;}
+function orderWhatsApp(i,dist){const b=DATA.petrol[i],bill=calculate(dist);
+const payText=payment==="cod"?"Cash on Delivery":"UPI";
+let msg=`Anna, naaku ${bill.fuel} delivery kavali.
 Bunk: ${b.name}
 Litres: ${bill.litres}L
 Distance: ${dist.toFixed(1)} KM
@@ -146,8 +128,7 @@ Delivery charge: ₹${bill.delivery}
 Total: ₹${bill.total}
 Payment: ${payText}
 Na location: https://maps.google.com/?q=${myLat},${myLng}`;
- window.open(`https://wa.me/${b.phone}?text=${encodeURIComponent(msg)}`,"_blank");
-}
+window.open(`https://wa.me/${b.phone}?text=${encodeURIComponent(msg)}`,"_blank");}
 render();
 </script>
 </body>
