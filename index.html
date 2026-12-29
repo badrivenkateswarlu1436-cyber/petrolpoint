@@ -4,29 +4,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Petrol Point</title>
 <style>
-body{font-family:Arial;text-align:center;background:#111;color:white;padding:40px}
+body{font-family:Arial;background:#0b1220;color:white;margin:0;padding:20px;text-align:center}
 h1{color:#00ff88}
-.box{background:#222;padding:20px;border-radius:15px;margin:20px auto;max-width:350px}
-input,button{width:90%;padding:15px;margin:10px;border-radius:10px;border:none;font-size:18px}
-button{background:#00ff88;font-weight:bold}
+button{padding:15px 20px;border:none;border-radius:12px;background:#00ff88;font-weight:bold;font-size:17px;margin:6px}
+.card{background:#1a2438;padding:18px;border-radius:18px;margin:15px auto;max-width:420px;text-align:left}
+.card h3{margin:5px 0;color:#00ff88}
+a{color:white;text-decoration:none}
+.small{background:#2b3a55;color:white}
 </style>
 </head>
 <body>
 <h1>⛽ Petrol Point</h1>
-<div class="box">
-<p>Petrol Price (1 Litre)</p>
-<input id="price" type="number" placeholder="Price enter chey">
-<p>Amount (₹)</p>
-<input id="amount" type="number" placeholder="Amount enter chey">
-<button onclick="calc()">Calculate</button>
-<h2 id="result"></h2>
-</div>
+<p>Near lo unna petrol bunks chuddam</p>
+<button onclick="findBunks()">📍 Na Location Teesuko</button>
+<p id="status"></p>
+<div id="list"></div>
 <script>
-function calc(){
-let p=document.getElementById('price').value;
-let a=document.getElementById('amount').value;
-let litres=(a/p).toFixed(2);
-document.getElementById('result').innerText=litres+" Litres vastundi";
+let myLat,myLon;
+function dist(a,b,c,d){
+let R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;
+let h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;
+return (2*R*Math.asin(Math.sqrt(h))).toFixed(1);
+}
+function findBunks(){
+status.innerText="Location teesukuntunna... Allow tap chey";
+navigator.geolocation.getCurrentPosition(async p=>{
+myLat=p.coords.latitude;myLon=p.coords.longitude;
+status.innerText="Near bunks vethukutunna...";
+let q=`[out:json];node["amenity"="fuel"](around:15000,${myLat},${myLon});out;`;
+let res=await fetch("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q));
+let data=await res.json();
+let bunks=data.elements.map(b=>({...b,d:dist(myLat,myLon,b.lat,b.lon)})).sort((a,b)=>a.d-b.d);
+status.innerText=bunks.length+" bunks dorikayi";
+list.innerHTML=bunks.map(b=>{
+let name=b.tags.name||b.tags.brand||"Petrol Bunk";
+let phone=b.tags.phone||b.tags["contact:phone"]||"";
+return `<div class="card"><h3>⛽ ${name}</h3><p>📍 ${b.d} KM dooram</p><p>💰 Price: Call chesi adagali</p><button class="small"><a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}" target="_blank">🧭 Directions</a></button>${phone?`<button class="small"><a href="tel:${phone}">📞 Call</a></button>`:""}<button class="small" onclick="shareLoc()">📲 Na Location Share</button></div>`}).join("");
+},()=>status.innerText="Location Allow cheyyakapothe bunks chupinchalenu ra");
+}
+function shareLoc(){
+let msg="Na location ikkada undi, petrol kavali: https://maps.google.com/?q="+myLat+","+myLon;
+window.open("https://wa.me/?text="+encodeURIComponent(msg));
 }
 </script>
 </body>
