@@ -3,164 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Petrol Point</title>
+<title>Petrol Delivery</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:16px}
-h1{text-align:center;color:#e65100}
-.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
-button{background:#e65100;color:#fff;border:0;padding:12px 14px;border-radius:10px;font-size:15px;margin:6px 4px 0 0}
-.green{background:#25D366}.blue{background:#1976d2}.purple{background:#6a1b9a}
-.big{width:100%;font-size:17px;padding:15px;font-weight:bold}
-select,input,textarea{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
-.total{font-size:20px;font-weight:bold;color:#2e7d32}
-.selected{border:3px solid #e65100}
-.bill{background:#f1f8e9;border-radius:10px;padding:12px;margin:10px 0}
-.bill p{margin:6px 0}
-.pay{background:#fff8e1;border-radius:10px;padding:12px;margin:10px 0}
-.pay label{display:block;font-size:16px;margin:10px 0}
-.review{background:#f3e5f5;border-radius:10px;padding:12px;margin:10px 0}
-.stars{font-size:26px;cursor:pointer;letter-spacing:4px}
-.stars span{color:#ccc}.stars span.on{color:#ffb300}
-.avg{font-weight:bold;color:#6a1b9a}
-.oldReview{background:#fff;border-radius:8px;padding:10px;margin:8px 0}
-.lang{text-align:center;margin:10px 0}
-.lang button{background:#fff;color:#333;border:2px solid #ccc}
-.lang button.active{background:#e65100;color:#fff;border-color:#e65100}
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#111}
+header{background:#0b5ed7;color:#fff;padding:16px;text-align:center}
+main{max-width:560px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#0b5ed7;color:#fff;font-size:16px;margin-top:8px}
+.green{background:#128c4a}.grey{background:#444}
+input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+.badge{background:#e7f6ec;color:#128c4a;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:bold}
+small{color:#555}
 </style>
 </head>
 <body>
-<h1>⛽ Petrol Point</h1>
-<div class="lang"><b id="langLabel"></b><br>
-<button id="lang-en" onclick="setLang('en')">English</button>
-<button id="lang-te" onclick="setLang('te')">తెలుగు</button></div>
-<div class="card">
-<h3 id="step1"></h3>
+<header><h2>⛽ Petrol Delivery</h2><p>Near by bunks</p></header>
+<main>
+<button onclick="findBunks()">📍 Na Location Tho Bunks Chudu</button>
 <p id="status"></p>
-<button class="blue big" id="locBtn" onclick="getLocation()"></button>
-</div>
 <div id="list"></div>
+
+<div class="card">
+<h3>Order Details</h3>
+<label>Peru</label><input id="customerName" placeholder="Ni peru">
+<label>Phone</label><input id="customerPhone" type="tel" placeholder="Ni phone number">
+<label>Fuel</label>
+<select id="fuel"><option>Petrol</option><option>Diesel</option></select>
+<label>Litres</label><input id="litres" type="number" value="5" min="1">
+<label>Delivery Address</label><input id="address" placeholder="Intiki address / landmark">
+</div>
+</main>
+
 <script>
-const PRICES={Petrol:108,Diesel:95};
-const UPI_ID="YOURUPI@okaxis";
-let lang="en",myLat=null,myLng=null,bunks=[],selected=-1,payment="",paid=false,bill=null,orderDone=false,statusKey="locText";
-let rating={response:0,speaking:0,service:0};
-const T={
-en:{lang:"Select Language:",step1:"1. Give Your Location 📍",locText:"Give location, we will show nearest bunks",locBtn:"📍 Give Location Permission",finding:"Location dorikindi, daggara bunks vethukutunna...",found:"bunks dorikayi",notFound:"Bunks dorakaledhu, malli try cheyandi",near:"2. Near Bunks 👇",nearest:"⭐ Nearest: ",km:"KM away",directions:"🧭 Directions",select:"Select This",selected:"✅ Selected",noReview:"⭐ Inka reviews levu",fuel:"3. Select Fuel",litres:"How many litres?",bill:"🧾 Bill Details",base:"Base Delivery Charge",distCharge:"Distance Charge",subtotal:"Delivery Subtotal",discount:"Discount",finalDelivery:"Final Delivery Charge",total:"Total Amount",pay:"4. Payment - Okati Select Cheyandi",cod:"💵 Cash on Delivery",upi:"📱 UPI - PhonePe / GPay / Paytm",order:"Order on WhatsApp",payNow:"📱 Pay Now via UPI",afterPay:"✅ Payment ayyaka kindha nokkandi",reviewTitle:"⭐ Order Complete! Bunk Review Ivandi",response:"⚡ Response",speaking:"🗣️ Speaking",service:"🛠️ Service",comment:"Meeru emaina cheppali anukunte ikkada rayandi",submitReview:"⭐ Review Submit Cheyandi"},
-te:{lang:"భాష ఎంచుకోండి:",step1:"1. మీ లొకేషన్ ఇవ్వండి 📍",locText:"లొకేషన్ ఇస్తే దగ్గర బంకులు చూపిస్తాం",locBtn:"📍 లొకేషన్ పర్మిషన్ ఇవ్వండి",finding:"లొకేషన్ దొరికింది, దగ్గర బంకులు వెతుకుతున్నా...",found:"బంకులు దొరికాయి",notFound:"బంకులు దొరకలేదు, మళ్లీ ప్రయత్నించండి",near:"2. దగ్గర బంకులు 👇",nearest:"⭐ అన్నిటికన్నా దగ్గర: ",km:"KM దూరం",directions:"🧭 దారి చూపించు",select:"ఇదే కావాలి",selected:"✅ ఎంచుకున్నారు",noReview:"⭐ ఇంకా రివ్యూలు లేవు",fuel:"3. పెట్రోల్ ఆ డీజిల్ ఆ?",litres:"ఎన్ని లీటర్లు?",bill:"🧾 బిల్ వివరాలు",base:"బేస్ డెలివరీ ఛార్జ్",distCharge:"దూరం ఛార్జ్",subtotal:"డెలివరీ మొత్తం",discount:"డిస్కౌంట్",finalDelivery:"ఫైనల్ డెలివరీ ఛార్జ్",total:"మొత్తం చెల్లించాలి",pay:"4. పేమెంట్ - ఒకటి ఎంచుకోండి",cod:"💵 క్యాష్ ఆన్ డెలివరీ",upi:"📱 UPI - PhonePe / GPay / Paytm",order:"WhatsApp లో ఆర్డర్ చేయండి",payNow:"📱 UPI లో పే చేయండి",afterPay:"✅ పేమెంట్ చేసాక కింద నొక్కండి",reviewTitle:"⭐ ఆర్డర్ పూర్తయింది! బంక్ రివ్యూ ఇవ్వండి",response:"⚡ రెస్పాన్స్",speaking:"🗣️ మాట్లాడే విధానం",service:"🛠️ సర్వీస్",comment:"మీరు ఏమైనా చెప్పాలి అనుకుంటే ఇక్కడ రాయండి",submitReview:"⭐ రివ్యూ పంపండి"}
-};
-function setLang(l){lang=l;render();}
-function render(){const t=T[lang];
-document.getElementById("langLabel").innerText=t.lang;
-document.getElementById("lang-en").classList.toggle("active",lang==="en");
-document.getElementById("lang-te").classList.toggle("active",lang==="te");
-document.getElementById("step1").innerText=t.step1;
-document.getElementById("locBtn").innerText=t.locBtn;
-document.getElementById("status").innerText=statusKey==="found"?"✅ "+bunks.length+" "+t.found:t[statusKey];
-showBunks();}
-function getLocation(){
-navigator.geolocation.getCurrentPosition(async p=>{
-myLat=p.coords.latitude;myLng=p.coords.longitude;statusKey="finding";render();
-await fetchBunks();
-},()=>alert("Location permission ivvandi"));}
-async function fetchBunks(){
-try{
-let q=`[out:json];(node["amenity"="fuel"](around:20000,${myLat},${myLng});way["amenity"="fuel"](around:20000,${myLat},${myLng}););out center;`;
-let res=await fetch("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q));
-let data=await res.json();
-bunks=data.elements.map(b=>{let lat=b.lat||b.center.lat,lng=b.lon||b.center.lon;
-return{name:(b.tags&&(b.tags.name||b.tags.brand))||"Petrol Bunk",lat,lng,dist:distKm(myLat,myLng,lat,lng)};}).sort((a,b)=>a.dist-b.dist);
-statusKey="found";
-}catch(e){statusKey="notFound";}
-render();}
-function distKm(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;
-const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;
-return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
-function selectBunk(i){selected=i;payment="";paid=false;orderDone=false;rating={response:0,speaking:0,service:0};render();}
-function setPayment(p){payment=p;paid=false;calculate();}
-function setRating(type,n){rating[type]=n;render();}
-function starRow(type,label){let s="";
-for(let i=1;i<=5;i++)s+=`<span class="${rating[type]>=i?'on':''}" onclick="setRating('${type}',${i})">★</span>`;
-return `<p><b>${label}</b></p><div class="stars">${s}</div>`;}
-function getReviews(name){try{return JSON.parse(localStorage.getItem("reviews_"+name)||"[]");}catch(e){return[];}}
-function avgText(name){const t=T[lang];let r=getReviews(name);
-if(!r.length)return t.noReview;
-let a=k=>(r.reduce((s,x)=>s+x[k],0)/r.length).toFixed(1);
-return `⭐ Response ${a("response")} • Speaking ${a("speaking")} • Service ${a("service")} (${r.length} reviews)`;}
-function submitReview(){
-if(!rating.response||!rating.speaking||!rating.service){alert("Response, Speaking, Service anni stars ivvandi");return;}
-let name=bunks[selected].name;let r=getReviews(name);
-r.unshift({...rating,comment:document.getElementById("comment").value});
-localStorage.setItem("reviews_"+name,JSON.stringify(r));
-rating={response:0,speaking:0,service:0};orderDone=false;
-alert("✅ Review pettaru, thanks!");render();}
-function showBunks(){const t=T[lang];
-if(!bunks.length){document.getElementById("list").innerHTML="";return;}
-document.getElementById("list").innerHTML=`<h3>${t.near}</h3>`+bunks.map((b,i)=>{
-let box="";
-if(selected===i){
-let reviews=getReviews(b.name);
-box=`<hr><label><b>${t.fuel}</b></label>
-<select id="fuel" onchange="calculate()"><option>Petrol</option><option>Diesel</option></select>
-<label><b>${t.litres}</b></label>
-<input id="litres" type="number" value="5" min="1" oninput="calculate()">
-<div id="bill"></div>
-<div class="pay"><b>${t.pay}</b>
-<label><input type="radio" name="pay" ${payment==="cod"?"checked":""} onchange="setPayment('cod')"> ${t.cod}</label>
-<label><input type="radio" name="pay" ${payment==="upi"?"checked":""} onchange="setPayment('upi')"> ${t.upi}</label></div>
-<div id="action"></div>
-${orderDone?`<div class="review"><h3>${t.reviewTitle}</h3>
-${starRow("response",t.response)}${starRow("speaking",t.speaking)}${starRow("service",t.service)}
-<textarea id="comment" placeholder="${t.comment}"></textarea>
-<button class="purple big" onclick="submitReview()">${t.submitReview}</button>
-${reviews.map(r=>`<div class="oldReview">
-<p>⚡ ${"★".repeat(r.response)}${"☆".repeat(5-r.response)}</p>
-<p>🗣️ ${"★".repeat(r.speaking)}${"☆".repeat(5-r.speaking)}</p>
-<p>🛠️ ${"★".repeat(r.service)}${"☆".repeat(5-r.service)}</p>
-${r.comment?`<p>💬 ${r.comment}</p>`:""}</div>`).join("")}
-</div>`:""}`;}
-return `<div class="card ${selected===i?'selected':''}">
-<h3>${i===0?t.nearest:""}${b.name}</h3>
-<p>📍 ${b.dist.toFixed(1)} ${t.km}</p>
-<p class="avg">${avgText(b.name)}</p>
-<button class="purple" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}','_blank')">${t.directions}</button>
-<button onclick="selectBunk(${i})">${selected===i?t.selected:t.select}</button>
-${box}</div>`;}).join("");
-if(selected!==-1)calculate();}
-function calculate(){const t=T[lang];const b=bunks[selected];
-const fuel=document.getElementById("fuel").value;
-const litres=Number(document.getElementById("litres").value)||1;
-const base=20,distCharge=Math.round(b.dist*10),subtotal=base+distCharge;
-const discount=litres>=5?10:0,delivery=subtotal-discount;
-const amount=litres*PRICES[fuel],total=amount+delivery;
-bill={fuel,litres,delivery,total};
-document.getElementById("bill").innerHTML=`<div class="bill">
-<p><b>${t.bill}</b></p><p>${fuel} ${litres}L × ₹${PRICES[fuel]} = ₹${amount}</p><hr>
-<p>${t.base} = ₹${base}</p>
-<p>${t.distCharge} (${b.dist.toFixed(1)} KM × ₹10) = ₹${distCharge}</p>
-<p>${t.subtotal} = ₹${subtotal}</p><p>${t.discount} = -₹${discount}</p>
-<p><b>${t.finalDelivery} = ₹${delivery}</b></p><hr>
-<p class="total">${t.total} = ₹${total}</p></div>`;
-showAction();}
-function showAction(){const t=T[lang];const a=document.getElementById("action");if(!a)return;
-if(payment==="cod")a.innerHTML=`<button class="green big" onclick="orderWhatsApp()">${t.order}</button>`;
-else if(payment==="upi"&&!paid)a.innerHTML=`<button class="blue big" onclick="payUPI()">${t.payNow} ₹${bill.total}</button>`;
-else if(payment==="upi"&&paid)a.innerHTML=`<p>${t.afterPay}</p><button class="green big" onclick="orderWhatsApp()">${t.order}</button>`;
-else a.innerHTML="";}
-function payUPI(){paid=true;showAction();
-location.href=`upi://pay?pa=${UPI_ID}&pn=PetrolPoint&am=${bill.total}&cu=INR&tn=PetrolPointOrder`;}
-function orderWhatsApp(){const b=bunks[selected];calculate();
-const payText=payment==="cod"?"Cash on Delivery":"UPI Paid";
-let msg=`Anna, naaku ${bill.fuel} delivery kavali.
+const verifiedBunks=[
+{
+  name:"Hindustan Petroleum - M/s Surya Fuels",
+  address:"S No 252/2A, Nandyal, Poluru, Udumalpuram, AP 518511",
+  lat:15.51105,
+  lng:78.43289,
+  phone:"9440251006",
+  whatsapp:"919440251006",
+  upi:"9440251006@upi",
+  plusCode:"GC6M+C4 Poluru",
+  verified:true
+}
+];
+
+let userLat=null,userLng=null;
+
+function distanceKm(a,b,c,d){
+  const R=6371,toRad=x=>x*Math.PI/180;
+  const dLat=toRad(c-a),dLng=toRad(d-b);
+  const h=Math.sin(dLat/2)**2+Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
+}
+
+function findBunks(){
+  const status=document.getElementById("status");
+  status.textContent="Location teesukuntunna...";
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    userLat=pos.coords.latitude;
+    userLng=pos.coords.longitude;
+    status.textContent="Bunks vethukutunna...";
+
+    let bunks=[...verifiedBunks];
+
+    try{
+      const q=`[out:json];node["amenity"="fuel"](around:10000,${userLat},${userLng});out body;`;
+      const res=await fetch("https://overpass-api.de/api/interpreter",{
+        method:"POST",body:q
+      });
+      const data=await res.json();
+      data.elements.forEach(e=>{
+        const name=e.tags.name||e.tags.brand||"Petrol Bunk";
+        const duplicate=bunks.some(b=>distanceKm(b.lat,b.lng,e.lat,e.lon)<0.25);
+        if(!duplicate){
+          bunks.push({
+            name:name,
+            address:e.tags["addr:full"]||e.tags["addr:street"]||"Address ledu",
+            lat:e.lat,lng:e.lon,verified:false
+          });
+        }
+      });
+    }catch(e){}
+
+    bunks.forEach(b=>b.distance=distanceKm(userLat,userLng,b.lat,b.lng));
+    bunks.sort((a,b)=>a.distance-b.distance);
+    showBunks(bunks);
+    status.textContent=bunks.length+" bunks dorikayi";
+  },()=>{
+    status.textContent="Location permission ivvu ra";
+  },{enableHighAccuracy:true});
+}
+
+function showBunks(bunks){
+  document.getElementById("list").innerHTML=bunks.map((b,i)=>`
+    <div class="card">
+      <h3>${b.name} ${b.verified?'<span class="badge">✓ Verified</span>':''}</h3>
+      <p>📍 ${b.distance.toFixed(1)} KM dooram</p>
+      <small>${b.address}</small>
+      ${b.phone?`<p>📞 ${b.phone}</p>`:''}
+      <button class="grey" onclick="directions(${b.lat},${b.lng})">🧭 Directions</button>
+      ${b.verified?`
+        <button class="green" onclick="orderWhatsApp(${i})">💬 WhatsApp Order</button>
+        <button onclick="payUpi(${i})">💳 UPI Pay</button>
+      `:''}
+    </div>
+  `).join("");
+  window.currentBunks=bunks;
+}
+
+function directions(lat,lng){
+  window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`,"_blank");
+}
+
+function orderWhatsApp(i){
+  const b=window.currentBunks[i];
+  const msg=`Namaste, naaku fuel kavali.
 Bunk: ${b.name}
-Litres: ${bill.litres}L
-Distance: ${b.dist.toFixed(1)} KM
-Delivery charge: ₹${bill.delivery}
-Total: ₹${bill.total}
-Payment: ${payText}
-Na location: https://maps.google.com/?q=${myLat},${myLng}`;
-orderDone=true;render();
-window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank");}
-render();
+Peru: ${customerName.value}
+Phone: ${customerPhone.value}
+Fuel: ${fuel.value}
+Litres: ${litres.value}
+Address: ${address.value}
+Na Location: https://www.google.com/maps?q=${userLat},${userLng}`;
+  window.open(`https://wa.me/${b.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank");
+}
+
+function payUpi(i){
+  const b=window.currentBunks[i];
+  window.location.href=`upi://pay?pa=${b.upi}&pn=${encodeURIComponent(b.name)}&cu=INR`;
+}
 </script>
 </body>
 </html>
