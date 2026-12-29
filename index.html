@@ -9,113 +9,122 @@ body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:16px}
 h1{text-align:center;color:#e65100}
 .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
 button{background:#e65100;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-size:16px;margin:6px 4px 0 0}
-.green{background:#25D366}
-.blue{background:#1976d2}
+.green{background:#25D366}.blue{background:#1976d2}
 select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
 .total{font-size:20px;font-weight:bold;color:#2e7d32}
+.selected{border:2px solid #e65100}
 </style>
 </head>
 <body>
 
 <h1>⛽ PetrolPoint</h1>
-<p style="text-align:center">Petrol aipoyinda? Daggara bunk nunchi delivery order cheyandi</p>
+<p style="text-align:center">Petrol aipoyinda? Daggara bunk select cheyandi</p>
 
 <div class="card">
-<label><b>Fuel type</b></label>
-<select id="fuel" onchange="showBunks()">
-<option value="Petrol">Petrol</option>
-<option value="Diesel">Diesel</option>
-</select>
-
-<label><b>Enni litres kavali?</b></label>
-<input id="litres" type="number" value="5" min="1" oninput="showBunks()">
-
-<p id="locationText">📍 Mee location kosam kindha button nokkandi</p>
+<p id="locationText">📍 Mundhu mee location teesukondi</p>
 <button class="blue" onclick="getLocation()">📍 Na Location Teesuko</button>
 </div>
 
 <div id="bunks"></div>
 
 <script>
-// Ikkada prices marchukovachu
-const PRICES = { Petrol: 108, Diesel: 95 };
+const PRICES = { Petrol:108, Diesel:95 };
 
-// Ikkada mee area bunks add cheyandi
-// phone lo bunk anna WhatsApp number pettandi, example: 919999999999
 const BUNKS = [
   {name:"Sri Venkateswara Petrol Bunk", area:"Nandyal", lat:15.4786, lng:78.4836, phone:"919999999999"},
   {name:"Indian Oil Petrol Bunk", area:"Nandyal", lat:15.4880, lng:78.4950, phone:"919999999999"},
   {name:"HP Petrol Pump", area:"Nandyal", lat:15.4700, lng:78.4700, phone:"919999999999"}
 ];
 
-let myLat = null, myLng = null;
+let myLat=null, myLng=null, selected=-1;
 
 function getLocation(){
-  navigator.geolocation.getCurrentPosition(function(pos){
-    myLat = pos.coords.latitude;
-    myLng = pos.coords.longitude;
-    document.getElementById("locationText").innerHTML = "✅ Location dorikindi";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    myLat=pos.coords.latitude; myLng=pos.coords.longitude;
+    document.getElementById("locationText").innerHTML="✅ Location dorikindi, ippudu bunk select cheyandi";
     showBunks();
-  }, function(){
-    alert("Location permission ivvandi ra");
-  });
+  },()=>alert("Location permission ivvandi"));
 }
 
 function distanceKm(lat1,lng1,lat2,lng2){
-  const R=6371;
-  const dLat=(lat2-lat1)*Math.PI/180;
-  const dLng=(lng2-lng1)*Math.PI/180;
-  const a=Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  const R=6371, dLat=(lat2-lat1)*Math.PI/180, dLng=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
   return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 
-function deliveryCharge(distance, litres){
-  let charge = 20 + (distance * 10);
-  if(litres >= 5) charge = charge - 10;
-  return Math.round(charge);
+function deliveryCharge(dist,litres){
+  let c=20+(dist*10);
+  if(litres>=5)c-=10;
+  return Math.round(c);
 }
+
+function selectBunk(i){ selected=i; showBunks(); }
 
 function showBunks(){
-  const fuel = document.getElementById("fuel").value;
-  const litres = Number(document.getElementById("litres").value) || 1;
-  const price = PRICES[fuel];
-
-  let list = BUNKS.map(b=>{
-    let dist = (myLat===null) ? 3 : distanceKm(myLat,myLng,b.lat,b.lng);
-    let delivery = deliveryCharge(dist, litres);
-    let fuelAmount = litres * price;
-    let total = fuelAmount + delivery;
-    return {...b, dist, delivery, fuelAmount, total};
+  let list=BUNKS.map((b,i)=>{
+    let dist=(myLat===null)?3:distanceKm(myLat,myLng,b.lat,b.lng);
+    return {...b,dist,originalIndex:i};
   }).sort((a,b)=>a.dist-b.dist);
 
-  document.getElementById("bunks").innerHTML = list.map((b,i)=>`
-    <div class="card">
-      <h3>${i===0 ? "⭐ Daggara Bunk: " : ""}${b.name}</h3>
+  document.getElementById("bunks").innerHTML=list.map((b,i)=>{
+    let isSel = selected===b.originalIndex;
+    let orderBox="";
+
+    if(isSel){
+      orderBox=`
+      <hr>
+      <label><b>Petrol aa Diesel aa?</b></label>
+      <select id="fuel" onchange="calculate(${b.originalIndex},${b.dist})">
+        <option>Petrol</option><option>Diesel</option>
+      </select>
+      <label><b>Enni litres?</b></label>
+      <input id="litres" type="number" value="5" min="1" oninput="calculate(${b.originalIndex},${b.dist})">
+      <div id="bill"></div>
+      <button class="green" onclick="orderWhatsApp(${b.originalIndex},${b.dist})">WhatsApp lo Order Chey</button>`;
+    }
+
+    return `
+    <div class="card ${isSel?'selected':''}">
+      <h3>${i===0?'⭐ Daggara Bunk: ':''}${b.name}</h3>
       <p>📍 ${b.area} • ${b.dist.toFixed(1)} KM dooram</p>
-      <p>${fuel} ${litres}L × ₹${price} = ₹${b.fuelAmount}</p>
-      <p>🚚 Delivery charge = ₹${b.delivery}</p>
-      <p class="total">Total = ₹${b.total}</p>
-      <button onclick="window.location.href='tel:+${b.phone}'">📞 Call Chey</button>
-      <button class="green" onclick="orderWhatsApp('${b.name}','${b.phone}',${b.dist.toFixed(1)},${b.delivery},${b.total})">WhatsApp Order</button>
-    </div>
-  `).join("");
+      <button onclick="window.location.href='tel:+${b.phone}'">📞 Call</button>
+      <button onclick="selectBunk(${b.originalIndex})">${isSel?'✅ Select Ayindi':'Ee Bunk Select Chey'}</button>
+      ${orderBox}
+    </div>`;
+  }).join("");
+
+  if(selected!==-1){
+    let b=list.find(x=>x.originalIndex===selected);
+    calculate(selected,b.dist);
+  }
 }
 
-function orderWhatsApp(bunkName, phone, dist, delivery, total){
-  const fuel = document.getElementById("fuel").value;
-  const litres = document.getElementById("litres").value;
-  let loc = (myLat===null) ? "Location ivvaledu" : `https://maps.google.com/?q=${myLat},${myLng}`;
+function calculate(i,dist){
+  const fuel=document.getElementById("fuel").value;
+  const litres=Number(document.getElementById("litres").value)||1;
+  const delivery=deliveryCharge(dist,litres);
+  const fuelAmount=litres*PRICES[fuel];
+  const total=fuelAmount+delivery;
 
-  let msg =
-`Anna, naaku ${fuel} delivery kavali.
-Bunk: ${bunkName}
-Litres: ${litres}L
-Distance: ${dist} KM
-Delivery charge: ₹${delivery}
-Total: ₹${total}
+  document.getElementById("bill").innerHTML=`
+    <p>${fuel} ${litres}L × ₹${PRICES[fuel]} = ₹${fuelAmount}</p>
+    <p>🚚 Delivery charge = ₹${delivery}</p>
+    <p class="total">Total = ₹${total}</p>`;
+  return {fuel,litres,delivery,total};
+}
+
+function orderWhatsApp(i,dist){
+  const b=BUNKS[i];
+  const bill=calculate(i,dist);
+  let loc=(myLat===null)?"Location ivvaledu":`https://maps.google.com/?q=${myLat},${myLng}`;
+  let msg=`Anna, naaku ${bill.fuel} delivery kavali.
+Bunk: ${b.name}
+Litres: ${bill.litres}L
+Distance: ${dist.toFixed(1)} KM
+Delivery charge: ₹${bill.delivery}
+Total: ₹${bill.total}
 Na location: ${loc}`;
-
-  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+  window.open(`https://wa.me/${b.phone}?text=${encodeURIComponent(msg)}`,"_blank");
 }
 
 showBunks();
