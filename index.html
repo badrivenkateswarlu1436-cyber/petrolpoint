@@ -12,7 +12,8 @@ button{padding:13px 16px;border:none;border-radius:12px;background:#00ff88;font-
 .card h3{margin:5px 0;color:#00ff88}
 a{color:white;text-decoration:none}
 .small{background:#2b3a55;color:white}
-.order{background:#ff9500;color:white}
+.petrol{background:#ff9500;color:white}
+.diesel{background:#007aff;color:white}
 </style>
 </head>
 <body>
@@ -49,17 +50,16 @@ list.innerHTML=sorted.map((b,i)=>`
 <p>${b.area} - ${b.d} KM</p>
 <p>Phone: ${b.phone}</p>
 <button class="small"><a href="tel:${b.phone}">Call</a></button>
-<button class="small"><a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}" target="_blank">Directions</a></button>
-<button class="order" onclick="orderFuel('${b.name}','${b.phone}')">Delivery Order</button>
+<button class="small"><a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}" target="_blank">Directions</a></button><br>
+<button class="petrol" onclick="orderFuel('Petrol','${b.phone}')">⛽ Petrol Order</button>
+<button class="diesel" onclick="orderFuel('Diesel','${b.phone}')">🚛 Diesel Order</button>
 </div>`).join("");
 },()=>status.innerText="Location Allow cheyyi ra");
 }
-function orderFuel(name,phone){
-let fuel=prompt("Petrol aa Diesel aa?","Petrol");
-if(!fuel)return;
-let qty=prompt("Enni Litres kavali?","2");
+function orderFuel(fuel,phone){
+let qty=prompt(fuel+" enni Litres kavali?","2");
 if(!qty)return;
-let rate=fuel.toLowerCase().includes("diesel")?DIESEL:PETROL;
+let rate=fuel=="Diesel"?DIESEL:PETROL;
 let total=(rate*qty).toFixed(0);
 alert(qty+" Litres "+fuel+" = ₹"+total+" (delivery charge extra)");
 let msg="Anna, nenu "+qty+" Litres "+fuel+" delivery kavali. Amount approx ₹"+total+". Na location: https://maps.google.com/?q="+myLat+","+myLon+" Delivery charges entha?";
