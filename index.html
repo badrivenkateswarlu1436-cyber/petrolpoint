@@ -24,64 +24,44 @@ select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px soli
 .lang button.active{background:#e65100;color:#fff;border-color:#e65100}
 .bill{background:#f1f8e9;border-radius:10px;padding:12px;margin:10px 0}
 .bill p{margin:6px 0}
+.pay{background:#fff8e1;border-radius:10px;padding:12px;margin:10px 0}
+.pay label{display:block;font-size:16px;margin:10px 0}
 </style>
 </head>
 <body>
-
 <h1>⛽ Petrol Point</h1>
-
-<div class="lang">
-<b id="langLabel">Select Language:</b><br>
+<div class="lang"><b id="langLabel"></b><br>
 <button id="lang-en" onclick="setLang('en')">English</button>
-<button id="lang-te" onclick="setLang('te')">తెలుగు</button>
-</div>
-
+<button id="lang-te" onclick="setLang('te')">తెలుగు</button></div>
 <p class="sub" id="step1"></p>
 <div class="grid" id="categories"></div>
-
-<div class="card">
-<h3 id="step2"></h3>
-<p id="locationText"></p>
-<button class="blue" id="locBtn" onclick="getLocation()"></button>
-</div>
-
+<div class="card"><h3 id="step2"></h3><p id="locationText"></p>
+<button class="blue" id="locBtn" onclick="getLocation()"></button></div>
 <div id="list"></div>
 
 <script>
 const PRICES={Petrol:108,Diesel:95};
-let lang="en",myLat=null,myLng=null,selected=-1,mode="petrol";
+const UPI_ID="YOURUPI@okaxis";
+let lang="en",myLat=null,myLng=null,selected=-1,mode="petrol",currentBill=null,payment="cod";
 
 const T={
-en:{selectLang:"Select Language:",step1:"1. Select Category",step2:"2. Give Your Location 📍",locText:"Give location, we will show nearest places first",locBtn:"📍 Give Location Permission",locDone:"✅ Location found, showing nearest places",locAlert:"Please give location permission",giveFirst:"👆 Give Location First",giveFirstSub:"Then we will detect and show nearest places",near:"3. Near You 👇",nearest:"⭐ Nearest: ",km:"KM away",call:"📞 Call Now",directions:"🧭 Directions",select:"Select This",selected:"✅ Selected",fuel:"Select Fuel",qty:"How many litres?",order:"Order on WhatsApp",emergencyTitle:"🚨 Are you in Emergency?",ambulance:"🚑 Ambulance - Call 108",police:"👮 Police - Call 112",needMechanic:"🔧 I Need Mechanic",punctureDone:"🛞 Puncture Happened",needTowing:"🚛 I Need Towing",billTitle:"🧾 Bill Details",base:"Base Delivery Charge",distCharge:"Distance Charge",subtotal:"Delivery Subtotal",discount:"Discount (5 litres or more)",noDiscount:"Discount",finalDelivery:"Final Delivery Charge",fuelAmount:"Fuel Amount",total:"Total Amount",cats:{petrol:"Petrol Bunk",ev:"EV Charging",mechanic:"Mechanic",puncture:"Puncture",towing:"Towing",emergency:"Emergency"}},
-te:{selectLang:"భాష ఎంచుకోండి:",step1:"1. కేటగిరీ ఎంచుకోండి",step2:"2. మీ లొకేషన్ ఇవ్వండి 📍",locText:"లొకేషన్ ఇస్తే దగ్గరలో ఉన్నవి ముందు చూపిస్తాం",locBtn:"📍 లొకేషన్ పర్మిషన్ ఇవ్వండి",locDone:"✅ లొకేషన్ దొరికింది, దగ్గరలో ఉన్నవి చూపిస్తున్నాం",locAlert:"దయచేసి లొకేషన్ పర్మిషన్ ఇవ్వండి",giveFirst:"👆 ముందు లొకేషన్ ఇవ్వండి",giveFirstSub:"అప్పుడు దగ్గరలో ఉన్నవి గుర్తించి ముందు చూపిస్తాం",near:"3. మీ దగ్గరలో ఉన్నవి 👇",nearest:"⭐ అన్నిటికన్నా దగ్గర: ",km:"KM దూరం",call:"📞 ఇప్పుడే కాల్ చేయండి",directions:"🧭 దారి చూపించు",select:"ఇదే కావాలి",selected:"✅ ఎంచుకున్నారు",fuel:"పెట్రోల్ ఆ డీజిల్ ఆ?",qty:"ఎన్ని లీటర్లు?",order:"WhatsApp లో ఆర్డర్ చేయండి",emergencyTitle:"🚨 ఎమర్జెన్సీలో ఉన్నారా?",ambulance:"🚑 అంబులెన్స్ - 108 కి కాల్",police:"👮 పోలీస్ - 112 కి కాల్",needMechanic:"🔧 మెకానిక్ కావాలి",punctureDone:"🛞 పంక్చర్ అయింది",needTowing:"🚛 టోయింగ్ కావాలి",billTitle:"🧾 బిల్ వివరాలు",base:"బేస్ డెలివరీ ఛార్జ్",distCharge:"దూరం ఛార్జ్",subtotal:"డెలివరీ మొత్తం",discount:"డిస్కౌంట్ (5 లీటర్లు లేదా ఎక్కువ)",noDiscount:"డిస్కౌంట్",finalDelivery:"ఫైనల్ డెలివరీ ఛార్జ్",fuelAmount:"ఇంధనం మొత్తం",total:"మొత్తం చెల్లించాలి",cats:{petrol:"పెట్రోల్ బంక్",ev:"EV ఛార్జింగ్",mechanic:"మెకానిక్",puncture:"పంక్చర్",towing:"టోయింగ్",emergency:"ఎమర్జెన్సీ"}}
+en:{selectLang:"Select Language:",step1:"1. Select Category",step2:"2. Give Your Location 📍",locText:"Give location, we will show nearest places first",locBtn:"📍 Give Location Permission",locDone:"✅ Location found, showing nearest places",locAlert:"Please give location permission",giveFirst:"👆 Give Location First",giveFirstSub:"Then we will detect and show nearest places",near:"3. Near You 👇",nearest:"⭐ Nearest: ",km:"KM away",call:"📞 Call Now",directions:"🧭 Directions",select:"Select This",selected:"✅ Selected",fuel:"Select Fuel",qty:"How many litres?",order:"Order on WhatsApp",emergencyTitle:"🚨 Are you in Emergency?",ambulance:"🚑 Ambulance - Call 108",police:"👮 Police - Call 112",needMechanic:"🔧 I Need Mechanic",punctureDone:"🛞 Puncture Happened",needTowing:"🚛 I Need Towing",billTitle:"🧾 Bill Details",base:"Base Delivery Charge",distCharge:"Distance Charge",subtotal:"Delivery Subtotal",discount:"Discount (5 litres or more)",noDiscount:"Discount",finalDelivery:"Final Delivery Charge",fuelAmount:"Fuel Amount",total:"Total Amount",payTitle:"💳 Payment Method",cod:"💵 Cash on Delivery - Pay after petrol comes",upi:"📱 UPI - PhonePe / GPay / Paytm",payNow:"📱 Pay Now via UPI App",cats:{petrol:"Petrol Bunk",ev:"EV Charging",mechanic:"Mechanic",puncture:"Puncture",towing:"Towing",emergency:"Emergency"}},
+te:{selectLang:"భాష ఎంచుకోండి:",step1:"1. కేటగిరీ ఎంచుకోండి",step2:"2. మీ లొకేషన్ ఇవ్వండి 📍",locText:"లొకేషన్ ఇస్తే దగ్గరలో ఉన్నవి ముందు చూపిస్తాం",locBtn:"📍 లొకేషన్ పర్మిషన్ ఇవ్వండి",locDone:"✅ లొకేషన్ దొరికింది, దగ్గరలో ఉన్నవి చూపిస్తున్నాం",locAlert:"దయచేసి లొకేషన్ పర్మిషన్ ఇవ్వండి",giveFirst:"👆 ముందు లొకేషన్ ఇవ్వండి",giveFirstSub:"అప్పుడు దగ్గరలో ఉన్నవి గుర్తించి ముందు చూపిస్తాం",near:"3. మీ దగ్గరలో ఉన్నవి 👇",nearest:"⭐ అన్నిటికన్నా దగ్గర: ",km:"KM దూరం",call:"📞 ఇప్పుడే కాల్ చేయండి",directions:"🧭 దారి చూపించు",select:"ఇదే కావాలి",selected:"✅ ఎంచుకున్నారు",fuel:"పెట్రోల్ ఆ డీజిల్ ఆ?",qty:"ఎన్ని లీటర్లు?",order:"WhatsApp లో ఆర్డర్ చేయండి",emergencyTitle:"🚨 ఎమర్జెన్సీలో ఉన్నారా?",ambulance:"🚑 అంబులెన్స్ - 108 కి కాల్",police:"👮 పోలీస్ - 112 కి కాల్",needMechanic:"🔧 మెకానిక్ కావాలి",punctureDone:"🛞 పంక్చర్ అయింది",needTowing:"🚛 టోయింగ్ కావాలి",billTitle:"🧾 బిల్ వివరాలు",base:"బేస్ డెలివరీ ఛార్జ్",distCharge:"దూరం ఛార్జ్",subtotal:"డెలివరీ మొత్తం",discount:"డిస్కౌంట్ (5 లీటర్లు లేదా ఎక్కువ)",noDiscount:"డిస్కౌంట్",finalDelivery:"ఫైనల్ డెలివరీ ఛార్జ్",fuelAmount:"ఇంధనం మొత్తం",total:"మొత్తం చెల్లించాలి",payTitle:"💳 పేమెంట్ విధానం",cod:"💵 క్యాష్ ఆన్ డెలివరీ - పెట్రోల్ వచ్చాక డబ్బులు ఇవ్వండి",upi:"📱 UPI - PhonePe / GPay / Paytm",payNow:"📱 UPI యాప్ లో ఇప్పుడే పే చేయండి",cats:{petrol:"పెట్రోల్ బంక్",ev:"EV ఛార్జింగ్",mechanic:"మెకానిక్",puncture:"పంక్చర్",towing:"టోయింగ్",emergency:"ఎమర్జెన్సీ"}}
 };
 const ICONS={petrol:"⛽",ev:"⚡",mechanic:"🔧",puncture:"🛞",towing:"🚛",emergency:"🚨"};
-
 const DATA={
-petrol:[
-{name:"Sri Venkateswara Petrol Bunk",area:"Nandyal",lat:15.4786,lng:78.4836,phone:"919999999999"},
-{name:"Indian Oil Petrol Bunk",area:"Nandyal",lat:15.4880,lng:78.4950,phone:"919999999999"},
-{name:"HP Petrol Pump",area:"Nandyal",lat:15.4700,lng:78.4700,phone:"919999999999"}],
-ev:[
-{name:"EV Charging Station",area:"Nandyal",lat:15.4820,lng:78.4900,phone:"919999999999",info:"🔌 Fast Charging"},
-{name:"Tata Power Charging",area:"Nandyal",lat:15.4750,lng:78.4780,phone:"919999999999",info:"🔌 Normal Charging"}],
-mechanic:[
-{name:"Raju Mechanic Shop",area:"Nandyal",lat:15.4800,lng:78.4860,phone:"919999999999",info:"🏍️ Bike / Car Repair"},
-{name:"Sri Auto Works",area:"Nandyal",lat:15.4720,lng:78.4750,phone:"919999999999",info:"🚗 Car Mechanic"}],
-puncture:[
-{name:"Anjaneya Puncture Shop",area:"Nandyal",lat:15.4790,lng:78.4840,phone:"919999999999",info:"🛞 Tubeless Puncture"},
-{name:"Highway Puncture Point",area:"Nandyal Highway",lat:15.4920,lng:78.4980,phone:"919999999999",info:"🛞 24 Hours Open"}],
-towing:[
-{name:"Sri Towing Service",area:"Nandyal",lat:15.4850,lng:78.4920,phone:"919999999999",info:"🚛 Car / Bike Towing"},
-{name:"Highway Recovery Service",area:"Nandyal Highway",lat:15.4980,lng:78.5020,phone:"919999999999",info:"🚛 24 Hours Service"}]
+petrol:[{name:"Sri Venkateswara Petrol Bunk",area:"Nandyal",lat:15.4786,lng:78.4836,phone:"919999999999"},{name:"Indian Oil Petrol Bunk",area:"Nandyal",lat:15.4880,lng:78.4950,phone:"919999999999"},{name:"HP Petrol Pump",area:"Nandyal",lat:15.4700,lng:78.4700,phone:"919999999999"}],
+ev:[{name:"EV Charging Station",area:"Nandyal",lat:15.4820,lng:78.4900,phone:"919999999999",info:"🔌 Fast Charging"},{name:"Tata Power Charging",area:"Nandyal",lat:15.4750,lng:78.4780,phone:"919999999999",info:"🔌 Normal Charging"}],
+mechanic:[{name:"Raju Mechanic Shop",area:"Nandyal",lat:15.4800,lng:78.4860,phone:"919999999999",info:"🏍️ Bike / Car Repair"},{name:"Sri Auto Works",area:"Nandyal",lat:15.4720,lng:78.4750,phone:"919999999999",info:"🚗 Car Mechanic"}],
+puncture:[{name:"Anjaneya Puncture Shop",area:"Nandyal",lat:15.4790,lng:78.4840,phone:"919999999999",info:"🛞 Tubeless Puncture"},{name:"Highway Puncture Point",area:"Nandyal Highway",lat:15.4920,lng:78.4980,phone:"919999999999",info:"🛞 24 Hours Open"}],
+towing:[{name:"Sri Towing Service",area:"Nandyal",lat:15.4850,lng:78.4920,phone:"919999999999",info:"🚛 Car / Bike Towing"},{name:"Highway Recovery Service",area:"Nandyal Highway",lat:15.4980,lng:78.5020,phone:"919999999999",info:"🚛 24 Hours Service"}]
 };
-
 function setLang(l){lang=l;render();}
 function setMode(m){mode=m;selected=-1;render();}
 function getLocation(){navigator.geolocation.getCurrentPosition(p=>{myLat=p.coords.latitude;myLng=p.coords.longitude;render();},()=>alert(T[lang].locAlert));}
 function distKm(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
 function selectBunk(i){selected=i;render();}
-
+function setPayment(p,dist){payment=p;calculate(dist);}
 function render(){
  const t=T[lang];
  document.getElementById("langLabel").innerText=t.selectLang;
@@ -91,11 +71,9 @@ function render(){
  document.getElementById("step2").innerText=t.step2;
  document.getElementById("locationText").innerText=myLat===null?t.locText:t.locDone;
  document.getElementById("locBtn").innerText=t.locBtn;
- document.getElementById("categories").innerHTML=Object.keys(ICONS).map(k=>
-  `<div class="cat ${mode===k?'active':''}" onclick="setMode('${k}')"><span>${ICONS[k]}</span>${t.cats[k]}</div>`).join("");
+ document.getElementById("categories").innerHTML=Object.keys(ICONS).map(k=>`<div class="cat ${mode===k?'active':''}" onclick="setMode('${k}')"><span>${ICONS[k]}</span>${t.cats[k]}</div>`).join("");
  showList();
 }
-
 function showList(){
  const t=T[lang];
  if(mode==="emergency"){
@@ -118,6 +96,10 @@ function showList(){
    <label><b>${t.qty}</b></label>
    <input id="litres" type="number" value="5" min="1" oninput="calculate(${b.dist})">
    <div id="bill"></div>
+   <div class="pay"><b>${t.payTitle}</b>
+   <label><input type="radio" name="pay" ${payment==="cod"?"checked":""} onchange="setPayment('cod',${b.dist})"> ${t.cod}</label>
+   <label><input type="radio" name="pay" ${payment==="upi"?"checked":""} onchange="setPayment('upi',${b.dist})"> ${t.upi}</label>
+   <div id="payBtn"></div></div>
    <button class="green" onclick="orderWhatsApp(${b.i},${b.dist})">${t.order}</button>`;
   }
   return `<div class="card ${sel?'selected':''}"><h3>${n===0?t.nearest:''}${b.name}</h3>
@@ -128,42 +110,41 @@ function showList(){
  }).join("");
  if(mode==="petrol"&&selected!==-1){let b=list.find(x=>x.i===selected);calculate(b.dist);}
 }
-
 function calculate(dist){
  const t=T[lang];
  const fuel=document.getElementById("fuel").value;
  const litres=Number(document.getElementById("litres").value)||1;
- const base=20;
- const distCharge=Math.round(dist*10);
- const subtotal=base+distCharge;
- const discount=litres>=5?10:0;
- const delivery=subtotal-discount;
- const amount=litres*PRICES[fuel];
- const total=amount+delivery;
+ const base=20,distCharge=Math.round(dist*10),subtotal=base+distCharge;
+ const discount=litres>=5?10:0,delivery=subtotal-discount;
+ const amount=litres*PRICES[fuel],total=amount+delivery;
+ currentBill={fuel,litres,delivery,total};
  document.getElementById("bill").innerHTML=`<div class="bill">
  <p><b>${t.billTitle}</b></p>
- <p>${fuel} ${litres}L × ₹${PRICES[fuel]} = ₹${amount}</p>
- <hr>
+ <p>${fuel} ${litres}L × ₹${PRICES[fuel]} = ₹${amount}</p><hr>
  <p>${t.base} = ₹${base}</p>
  <p>${t.distCharge} (${dist.toFixed(1)} KM × ₹10) = ₹${distCharge}</p>
  <p>${t.subtotal} = ₹${subtotal}</p>
  <p>${discount>0?t.discount:t.noDiscount} = -₹${discount}</p>
- <p><b>${t.finalDelivery} = ₹${delivery}</b></p>
- <hr>
+ <p><b>${t.finalDelivery} = ₹${delivery}</b></p><hr>
  <p>${t.fuelAmount} ₹${amount} + ${t.finalDelivery} ₹${delivery}</p>
- <p class="total">${t.total} = ₹${total}</p>
- </div>`;
- return{fuel,litres,delivery,total};
+ <p class="total">${t.total} = ₹${total}</p></div>`;
+ const payBtn=document.getElementById("payBtn");
+ if(payBtn){payBtn.innerHTML=payment==="upi"?`<button class="blue" onclick="payUPI()">${t.payNow} ₹${total}</button>`:"";}
+ return currentBill;
 }
-
+function payUPI(){
+ location.href=`upi://pay?pa=${UPI_ID}&pn=PetrolPoint&am=${currentBill.total}&cu=INR&tn=PetrolPointOrder`;
+}
 function orderWhatsApp(i,dist){
  const b=DATA.petrol[i],bill=calculate(dist);
+ const payText=payment==="cod"?"Cash on Delivery":"UPI";
  let msg=`Anna, naaku ${bill.fuel} delivery kavali.
 Bunk: ${b.name}
 Litres: ${bill.litres}L
 Distance: ${dist.toFixed(1)} KM
 Delivery charge: ₹${bill.delivery}
 Total: ₹${bill.total}
+Payment: ${payText}
 Na location: https://maps.google.com/?q=${myLat},${myLng}`;
  window.open(`https://wa.me/${b.phone}?text=${encodeURIComponent(msg)}`,"_blank");
 }
