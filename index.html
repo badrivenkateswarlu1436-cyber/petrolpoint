@@ -39,15 +39,15 @@ status.innerText="Location teesukuntunna... Allow tap chey";
 navigator.geolocation.getCurrentPosition(p=>{
 myLat=p.coords.latitude;myLon=p.coords.longitude;
 let sorted=bunks.map(b=>({...b,d:dist(myLat,myLon,b.lat,b.lon)})).sort((a,b)=>a.d-b.d);
-status.innerText="Daggara bunk mundhu chupisthunna 👇";
+status.innerText="Daggara bunk mundhu chupisthunna";
 list.innerHTML=sorted.map((b,i)=>`
 <div class="card">
-<h3>${i==0?"🏆 Daggara: ":"⛽ "}${b.name}</h3>
-<p>📍 ${b.area} - ${b.d} KM</p>
-<p>📞 ${b.phone}</p>
-<button class="small"><a href="tel:${b.phone}">📞 Call</a></button>
-<button class="small"><a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}" target="_blank">🧭 Directions</a></button>
-<button class="order" onclick="orderFuel('${b.name}','${b.phone}')">🛵 Delivery Order</button>
+<h3>${i==0?"Daggara: ":""}${b.name}</h3>
+<p>${b.area} - ${b.d} KM</p>
+<p>Phone: ${b.phone}</p>
+<button class="small"><a href="tel:${b.phone}">Call</a></button>
+<button class="small"><a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}" target="_blank">Directions</a></button>
+<button class="order" onclick="orderFuel('${b.name}','${b.phone}')">Delivery Order</button>
 </div>`).join("");
 },()=>status.innerText="Location Allow cheyyi ra");
 }
@@ -56,7 +56,7 @@ let fuel=prompt("Petrol aa Diesel aa?","Petrol");
 if(!fuel)return;
 let qty=prompt("Enni Litres kavali?","2");
 if(!qty)return;
-let msg=`Anna, nenu ${name} nunchi ${qty} Litres ${fuel} delivery kavali. Na location: https://maps.google.com/?q=${myLat},${myLon} Delivery charges entha?`;
+let msg="Anna, nenu "+qty+" Litres "+fuel+" delivery kavali. Na location: https://maps.google.com/?q="+myLat+","+myLon+" Delivery charges entha?";
 window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(msg));
 }
 </script>
