@@ -1,95 +1,124 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Petrol Point - Nandyal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PetrolPoint</title>
 <style>
-body{font-family:Arial;background:#0b1220;color:white;margin:0;padding:20px;text-align:center}
-h1{color:#00ff88;margin-bottom:5px}
-.price{background:#00ff88;color:black;font-weight:bold;padding:12px;border-radius:14px;max-width:430px;margin:10px auto}
-button{padding:13px 16px;border:none;border-radius:12px;background:#00ff88;font-weight:bold;font-size:16px;margin:5px}
-.card{background:#1a2438;padding:18px;border-radius:18px;margin:15px auto;max-width:430px;text-align:left}
-.card h3{margin:5px 0;color:#00ff88}
-a{color:white;text-decoration:none}
-.small{background:#2b3a55;color:white}
-.order{background:#ff9500;color:white;width:100%}
-.sel{background:#2b3a55;color:white}
-.sel.active{background:#ff9500;color:white}
-#total{font-size:19px;font-weight:bold;color:#00ff88}
+body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:16px}
+h1{text-align:center;color:#e65100}
+.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
+button{background:#e65100;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-size:16px;margin:6px 4px 0 0}
+.green{background:#25D366}
+.blue{background:#1976d2}
+select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+.total{font-size:20px;font-weight:bold;color:#2e7d32}
 </style>
 </head>
 <body>
-<h1>⛽ Petrol Point</h1>
-<p>Nandyal Petrol Bunks</p>
-<div class="price">Petrol: ₹117.87/L &nbsp;|&nbsp; Diesel: ₹105.51/L</div>
-<p><b>1. Fuel select chey:</b></p>
-<button class="sel active" id="btnPetrol" onclick="setFuel('Petrol')">⛽ Petrol</button>
-<button class="sel" id="btnDiesel" onclick="setFuel('Diesel')">🚛 Diesel</button>
-<p><b>2. Quantity select chey:</b></p>
-<button class="sel" onclick="setQty(1,this)">1L</button>
-<button class="sel" onclick="setQty(2,this)">2L</button>
-<button class="sel active" onclick="setQty(5,this)">5L</button>
-<button class="sel" onclick="setQty(10,this)">10L</button>
-<p id="total"></p>
-<p><b>3. Bunk select chey:</b></p>
-<button onclick="findBunks()">📍 Na Location Teesuko</button>
-<p id="status">Button tap chey ra</p>
-<div id="list"></div>
-<script>
-let myLat,myLon,fuel="Petrol",qty=5;
-const PETROL=117.87,DIESEL=105.51;
-const bunks=[
-{name:"Sri Venkateswara Filling Station (HP)",area:"Current Office Opposite",phone:"9440026030",lat:15.47278,lon:78.485862},
-{name:"Magham Sampath Kumar (HP)",area:"Nandikotkur Cross Road",phone:"9440021511",lat:15.4834,lon:78.472638},
-{name:"Autocare Nandyal Town (HP)",area:"Current Office Road",phone:"9440849945",lat:15.473398,lon:78.486296},
-{name:"MVG Reddy Filling Station (HP)",area:"Bypass Road",phone:"9440882516",lat:15.485606,lon:78.491026},
-{name:"Grama Subba Reddy Brothers (BP)",area:"Bus Stand Opposite",phone:"8985220138",lat:15.489604,lon:78.480068}
-];
-function showTotal(){
-let rate=fuel=="Diesel"?DIESEL:PETROL;
-total.innerText=qty+"L "+fuel+" = ₹"+(rate*qty).toFixed(0)+" (delivery extra)";
-}
-function setFuel(f){
-fuel=f;
-btnPetrol.classList.toggle("active",f=="Petrol");
-btnDiesel.classList.toggle("active",f=="Diesel");
-showTotal();
-}
-function setQty(q,btn){
-qty=q;
-document.querySelectorAll(".sel").forEach(b=>{if(b.innerText.includes("L"))b.classList.remove("active")});
-btn.classList.add("active");
-showTotal();
-}
-function dist(a,b,c,d){
-let R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;
-let h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;
-return (2*R*Math.asin(Math.sqrt(h))).toFixed(1);
-}
-function findBunks(){
-status.innerText="Location teesukuntunna... Allow tap chey";
-navigator.geolocation.getCurrentPosition(p=>{
-myLat=p.coords.latitude;myLon=p.coords.longitude;
-let sorted=bunks.map(b=>({...b,d:dist(myLat,myLon,b.lat,b.lon)})).sort((a,b)=>a.d-b.d);
-status.innerText="Daggara bunk mundhu chupisthunna";
-list.innerHTML=sorted.map((b,i)=>`
+
+<h1>⛽ PetrolPoint</h1>
+<p style="text-align:center">Petrol aipoyinda? Daggara bunk nunchi delivery order cheyandi</p>
+
 <div class="card">
-<h3>${i==0?"Daggara: ":""}${b.name}</h3>
-<p>${b.area} - ${b.d} KM</p>
-<p>Phone: ${b.phone}</p>
-<button class="small"><a href="tel:${b.phone}">Call</a></button>
-<button class="small"><a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}" target="_blank">Directions</a></button>
-<button class="order" onclick="orderFuel('${b.phone}')">🛵 Delivery Order Chey</button>
-</div>`).join("");
-},()=>status.innerText="Location Allow cheyyi ra");
+<label><b>Fuel type</b></label>
+<select id="fuel" onchange="showBunks()">
+<option value="Petrol">Petrol</option>
+<option value="Diesel">Diesel</option>
+</select>
+
+<label><b>Enni litres kavali?</b></label>
+<input id="litres" type="number" value="5" min="1" oninput="showBunks()">
+
+<p id="locationText">📍 Mee location kosam kindha button nokkandi</p>
+<button class="blue" onclick="getLocation()">📍 Na Location Teesuko</button>
+</div>
+
+<div id="bunks"></div>
+
+<script>
+// Ikkada prices marchukovachu
+const PRICES = { Petrol: 108, Diesel: 95 };
+
+// Ikkada mee area bunks add cheyandi
+// phone lo bunk anna WhatsApp number pettandi, example: 919999999999
+const BUNKS = [
+  {name:"Sri Venkateswara Petrol Bunk", area:"Nandyal", lat:15.4786, lng:78.4836, phone:"919999999999"},
+  {name:"Indian Oil Petrol Bunk", area:"Nandyal", lat:15.4880, lng:78.4950, phone:"919999999999"},
+  {name:"HP Petrol Pump", area:"Nandyal", lat:15.4700, lng:78.4700, phone:"919999999999"}
+];
+
+let myLat = null, myLng = null;
+
+function getLocation(){
+  navigator.geolocation.getCurrentPosition(function(pos){
+    myLat = pos.coords.latitude;
+    myLng = pos.coords.longitude;
+    document.getElementById("locationText").innerHTML = "✅ Location dorikindi";
+    showBunks();
+  }, function(){
+    alert("Location permission ivvandi ra");
+  });
 }
-function orderFuel(phone){
-let rate=fuel=="Diesel"?DIESEL:PETROL;
-let amount=(rate*qty).toFixed(0);
-let msg="Anna, nenu "+qty+" Litres "+fuel+" delivery kavali. Amount approx ₹"+amount+". Na location: https://maps.google.com/?q="+myLat+","+myLon+" Delivery charges entha?";
-window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(msg));
+
+function distanceKm(lat1,lng1,lat2,lng2){
+  const R=6371;
+  const dLat=(lat2-lat1)*Math.PI/180;
+  const dLng=(lng2-lng1)*Math.PI/180;
+  const a=Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
-showTotal();
+
+function deliveryCharge(distance, litres){
+  let charge = 20 + (distance * 10);
+  if(litres >= 5) charge = charge - 10;
+  return Math.round(charge);
+}
+
+function showBunks(){
+  const fuel = document.getElementById("fuel").value;
+  const litres = Number(document.getElementById("litres").value) || 1;
+  const price = PRICES[fuel];
+
+  let list = BUNKS.map(b=>{
+    let dist = (myLat===null) ? 3 : distanceKm(myLat,myLng,b.lat,b.lng);
+    let delivery = deliveryCharge(dist, litres);
+    let fuelAmount = litres * price;
+    let total = fuelAmount + delivery;
+    return {...b, dist, delivery, fuelAmount, total};
+  }).sort((a,b)=>a.dist-b.dist);
+
+  document.getElementById("bunks").innerHTML = list.map((b,i)=>`
+    <div class="card">
+      <h3>${i===0 ? "⭐ Daggara Bunk: " : ""}${b.name}</h3>
+      <p>📍 ${b.area} • ${b.dist.toFixed(1)} KM dooram</p>
+      <p>${fuel} ${litres}L × ₹${price} = ₹${b.fuelAmount}</p>
+      <p>🚚 Delivery charge = ₹${b.delivery}</p>
+      <p class="total">Total = ₹${b.total}</p>
+      <button onclick="window.location.href='tel:+${b.phone}'">📞 Call Chey</button>
+      <button class="green" onclick="orderWhatsApp('${b.name}','${b.phone}',${b.dist.toFixed(1)},${b.delivery},${b.total})">WhatsApp Order</button>
+    </div>
+  `).join("");
+}
+
+function orderWhatsApp(bunkName, phone, dist, delivery, total){
+  const fuel = document.getElementById("fuel").value;
+  const litres = document.getElementById("litres").value;
+  let loc = (myLat===null) ? "Location ivvaledu" : `https://maps.google.com/?q=${myLat},${myLng}`;
+
+  let msg =
+`Anna, naaku ${fuel} delivery kavali.
+Bunk: ${bunkName}
+Litres: ${litres}L
+Distance: ${dist} KM
+Delivery charge: ₹${delivery}
+Total: ₹${total}
+Na location: ${loc}`;
+
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+showBunks();
 </script>
 </body>
 </html>
