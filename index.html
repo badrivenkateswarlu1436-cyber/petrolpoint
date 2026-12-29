@@ -2,25 +2,33 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Petrol Point</title>
+<title>Petrol Point - Nandyal</title>
 <style>
 body{font-family:Arial;background:#0b1220;color:white;margin:0;padding:20px;text-align:center}
-h1{color:#00ff88}
-button{padding:15px 20px;border:none;border-radius:12px;background:#00ff88;font-weight:bold;font-size:17px;margin:6px}
-.card{background:#1a2438;padding:18px;border-radius:18px;margin:15px auto;max-width:420px;text-align:left}
+h1{color:#00ff88;margin-bottom:5px}
+button{padding:13px 16px;border:none;border-radius:12px;background:#00ff88;font-weight:bold;font-size:16px;margin:5px}
+.card{background:#1a2438;padding:18px;border-radius:18px;margin:15px auto;max-width:430px;text-align:left}
 .card h3{margin:5px 0;color:#00ff88}
 a{color:white;text-decoration:none}
 .small{background:#2b3a55;color:white}
+.order{background:#ff9500;color:white}
 </style>
 </head>
 <body>
 <h1>⛽ Petrol Point</h1>
-<p>Near lo unna petrol bunks chuddam</p>
+<p>Nandyal Petrol Bunks</p>
 <button onclick="findBunks()">📍 Na Location Teesuko</button>
-<p id="status"></p>
+<p id="status">Button tap chey ra</p>
 <div id="list"></div>
 <script>
 let myLat,myLon;
+const bunks=[
+{name:"Sri Venkateswara Filling Station (HP)",area:"Current Office Opposite",phone:"9440026030",lat:15.47278,lon:78.485862},
+{name:"Magham Sampath Kumar (HP)",area:"Nandikotkur Cross Road",phone:"9440021511",lat:15.4834,lon:78.472638},
+{name:"Autocare Nandyal Town (HP)",area:"Current Office Road",phone:"9440849945",lat:15.473398,lon:78.486296},
+{name:"MVG Reddy Filling Station (HP)",area:"Bypass Road",phone:"9440882516",lat:15.485606,lon:78.491026},
+{name:"Grama Subba Reddy Brothers (BP)",area:"Bus Stand Opposite",phone:"8985220138",lat:15.489604,lon:78.480068}
+];
 function dist(a,b,c,d){
 let R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;
 let h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;
@@ -28,23 +36,28 @@ return (2*R*Math.asin(Math.sqrt(h))).toFixed(1);
 }
 function findBunks(){
 status.innerText="Location teesukuntunna... Allow tap chey";
-navigator.geolocation.getCurrentPosition(async p=>{
+navigator.geolocation.getCurrentPosition(p=>{
 myLat=p.coords.latitude;myLon=p.coords.longitude;
-status.innerText="Near bunks vethukutunna...";
-let q=`[out:json];node["amenity"="fuel"](around:15000,${myLat},${myLon});out;`;
-let res=await fetch("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q));
-let data=await res.json();
-let bunks=data.elements.map(b=>({...b,d:dist(myLat,myLon,b.lat,b.lon)})).sort((a,b)=>a.d-b.d);
-status.innerText=bunks.length+" bunks dorikayi";
-list.innerHTML=bunks.map(b=>{
-let name=b.tags.name||b.tags.brand||"Petrol Bunk";
-let phone=b.tags.phone||b.tags["contact:phone"]||"";
-return `<div class="card"><h3>⛽ ${name}</h3><p>📍 ${b.d} KM dooram</p><p>💰 Price: Call chesi adagali</p><button class="small"><a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}" target="_blank">🧭 Directions</a></button>${phone?`<button class="small"><a href="tel:${phone}">📞 Call</a></button>`:""}<button class="small" onclick="shareLoc()">📲 Na Location Share</button></div>`}).join("");
-},()=>status.innerText="Location Allow cheyyakapothe bunks chupinchalenu ra");
+let sorted=bunks.map(b=>({...b,d:dist(myLat,myLon,b.lat,b.lon)})).sort((a,b)=>a.d-b.d);
+status.innerText="Daggara bunk mundhu chupisthunna 👇";
+list.innerHTML=sorted.map((b,i)=>`
+<div class="card">
+<h3>${i==0?"🏆 Daggara: ":"⛽ "}${b.name}</h3>
+<p>📍 ${b.area} - ${b.d} KM</p>
+<p>📞 ${b.phone}</p>
+<button class="small"><a href="tel:${b.phone}">📞 Call</a></button>
+<button class="small"><a href="https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lon}" target="_blank">🧭 Directions</a></button>
+<button class="order" onclick="orderFuel('${b.name}','${b.phone}')">🛵 Delivery Order</button>
+</div>`).join("");
+},()=>status.innerText="Location Allow cheyyi ra");
 }
-function shareLoc(){
-let msg="Na location ikkada undi, petrol kavali: https://maps.google.com/?q="+myLat+","+myLon;
-window.open("https://wa.me/?text="+encodeURIComponent(msg));
+function orderFuel(name,phone){
+let fuel=prompt("Petrol aa Diesel aa?","Petrol");
+if(!fuel)return;
+let qty=prompt("Enni Litres kavali?","2");
+if(!qty)return;
+let msg=`Anna, nenu ${name} nunchi ${qty} Litres ${fuel} delivery kavali. Na location: https://maps.google.com/?q=${myLat},${myLon} Delivery charges entha?`;
+window.open("https://wa.me/91"+phone+"?text="+encodeURIComponent(msg));
 }
 </script>
 </body>
