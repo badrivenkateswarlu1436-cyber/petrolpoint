@@ -3,114 +3,149 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Petrol Delivery</title>
+<title>PetrolPoint</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8;color:#111}
-header{background:#0b5ed7;color:#fff;padding:16px;text-align:center}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;margin:0;background:#eef3f8;color:#111}
+header{background:#073b7a;color:#fff;text-align:center;padding:18px}
 main{max-width:560px;margin:auto;padding:14px}
-.card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-button{width:100%;padding:13px;border:0;border-radius:10px;background:#0b5ed7;color:#fff;font-size:16px;margin-top:8px}
-.green{background:#128c4a}.grey{background:#444}
-input,select{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+.card{background:#fff;border-radius:16px;padding:18px;margin:12px 0;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+input,select{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:11px;background:#0b5ed7;color:#fff;font-size:16px;margin-top:8px}
+.green{background:#128c4a}.grey{background:#444}.hidden{display:none}
 .badge{background:#e7f6ec;color:#128c4a;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:bold}
-small{color:#555}
+small{color:#555}.otp{letter-spacing:8px;text-align:center;font-size:22px}
 </style>
 </head>
 <body>
-<header><h2>⛽ Petrol Delivery</h2><p>Near by bunks</p></header>
+<header><h2>⛽ PetrolPoint</h2><p>Petrol bunk nundi intiki delivery</p></header>
 <main>
-<button onclick="findBunks()">📍 Na Location Tho Bunks Chudu</button>
+
+<section id="authBox" class="card">
+<h3>Account Create Chey</h3>
+<label>Peru</label>
+<input id="name" placeholder="Ni peru">
+<label>Phone Number</label>
+<input id="phone" type="tel" maxlength="10" placeholder="10 digit number">
+<button onclick="sendOtp()">OTP Pampu</button>
+
+<div id="otpBox" class="hidden">
+<label>OTP</label>
+<input id="otp" class="otp" type="tel" maxlength="4" placeholder="----">
+<button class="green" onclick="verifyOtp()">OTP Verify Chey</button>
+</div>
+<p id="authMsg"></p>
+</section>
+
+<section id="appBox" class="hidden">
+<div class="card">
+<h3 id="welcome"></h3>
+<button onclick="findBunks()">📍 Na Daggara Bunks Chudu</button>
 <p id="status"></p>
+</div>
 <div id="list"></div>
 
 <div class="card">
 <h3>Order Details</h3>
-<label>Peru</label><input id="customerName" placeholder="Ni peru">
-<label>Phone</label><input id="customerPhone" type="tel" placeholder="Ni phone number">
 <label>Fuel</label>
 <select id="fuel"><option>Petrol</option><option>Diesel</option></select>
-<label>Litres</label><input id="litres" type="number" value="5" min="1">
-<label>Delivery Address</label><input id="address" placeholder="Intiki address / landmark">
+<label>Litres</label>
+<input id="litres" type="number" value="5" min="1">
+<label>Delivery Address / Landmark</label>
+<input id="address" placeholder="Address cheppu">
 </div>
-</main>
+<button class="grey" onclick="logout()">Logout</button>
+</section>
 
+</main>
 <script>
-const verifiedBunks=[
-{
+const DEMO_MODE=true;
+let generatedOtp="",userLat=null,userLng=null;
+
+const verifiedBunks=[{
   name:"Hindustan Petroleum - M/s Surya Fuels",
   address:"S No 252/2A, Nandyal, Poluru, Udumalpuram, AP 518511",
-  lat:15.51105,
-  lng:78.43289,
-  phone:"9440251006",
-  whatsapp:"919440251006",
-  upi:"9440251006@upi",
-  plusCode:"GC6M+C4 Poluru",
-  verified:true
-}
-];
+  lat:15.51105,lng:78.43289,
+  phone:"9440251006",whatsapp:"919440251006",
+  upi:"9440251006@upi",verified:true
+}];
 
-let userLat=null,userLng=null;
+window.onload=()=>{
+  const user=JSON.parse(localStorage.getItem("petrolpointUser")||"null");
+  if(user) openApp(user);
+};
+
+function sendOtp(){
+  const name=document.getElementById("name").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+  if(!name) return authMsg.textContent="Peru pettu ra";
+  if(!/^[6-9]\d{9}$/.test(phone)) return authMsg.textContent="Correct 10 digit phone number pettu";
+  generatedOtp=String(Math.floor(1000+Math.random()*9000));
+  otpBox.classList.remove("hidden");
+  authMsg.textContent=DEMO_MODE ? "Test OTP: "+generatedOtp : "OTP pampina";
+}
+
+function verifyOtp(){
+  if(document.getElementById("otp").value!==generatedOtp){
+    authMsg.textContent="OTP tappu ra";return;
+  }
+  const user={name:name.value.trim(),phone:phone.value.trim()};
+  localStorage.setItem("petrolpointUser",JSON.stringify(user));
+  openApp(user);
+}
+
+function openApp(user){
+  authBox.classList.add("hidden");
+  appBox.classList.remove("hidden");
+  welcome.textContent="Namaste "+user.name+" 👋";
+}
+
+function logout(){
+  localStorage.removeItem("petrolpointUser");
+  location.reload();
+}
 
 function distanceKm(a,b,c,d){
-  const R=6371,toRad=x=>x*Math.PI/180;
-  const dLat=toRad(c-a),dLng=toRad(d-b);
-  const h=Math.sin(dLat/2)**2+Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(dLng/2)**2;
+  const R=6371,r=x=>x*Math.PI/180;
+  const h=Math.sin(r(c-a)/2)**2+
+    Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;
   return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
 }
 
 function findBunks(){
-  const status=document.getElementById("status");
   status.textContent="Location teesukuntunna...";
   navigator.geolocation.getCurrentPosition(async pos=>{
-    userLat=pos.coords.latitude;
-    userLng=pos.coords.longitude;
-    status.textContent="Bunks vethukutunna...";
-
+    userLat=pos.coords.latitude;userLng=pos.coords.longitude;
     let bunks=[...verifiedBunks];
-
     try{
       const q=`[out:json];node["amenity"="fuel"](around:10000,${userLat},${userLng});out body;`;
-      const res=await fetch("https://overpass-api.de/api/interpreter",{
-        method:"POST",body:q
-      });
-      const data=await res.json();
+      const data=await (await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:q})).json();
       data.elements.forEach(e=>{
-        const name=e.tags.name||e.tags.brand||"Petrol Bunk";
-        const duplicate=bunks.some(b=>distanceKm(b.lat,b.lng,e.lat,e.lon)<0.25);
-        if(!duplicate){
+        if(!bunks.some(b=>distanceKm(b.lat,b.lng,e.lat,e.lon)<0.25)){
           bunks.push({
-            name:name,
+            name:e.tags.name||e.tags.brand||"Petrol Bunk",
             address:e.tags["addr:full"]||e.tags["addr:street"]||"Address ledu",
             lat:e.lat,lng:e.lon,verified:false
           });
         }
       });
     }catch(e){}
-
     bunks.forEach(b=>b.distance=distanceKm(userLat,userLng,b.lat,b.lng));
     bunks.sort((a,b)=>a.distance-b.distance);
-    showBunks(bunks);
+    window.currentBunks=bunks;
+    list.innerHTML=bunks.map((b,i)=>`
+      <div class="card">
+        <h3>${b.name} ${b.verified?'<span class="badge">✓ Verified</span>':''}</h3>
+        <p>📍 ${b.distance.toFixed(1)} KM dooram</p>
+        <small>${b.address}</small>
+        ${b.phone?`<p>📞 ${b.phone}</p>`:''}
+        <button class="grey" onclick="directions(${b.lat},${b.lng})">🧭 Directions</button>
+        ${b.verified?`
+          <button class="green" onclick="orderWhatsApp(${i})">💬 WhatsApp Order</button>
+          <button onclick="payUpi(${i})">💳 UPI Pay</button>`:''}
+      </div>`).join("");
     status.textContent=bunks.length+" bunks dorikayi";
-  },()=>{
-    status.textContent="Location permission ivvu ra";
-  },{enableHighAccuracy:true});
-}
-
-function showBunks(bunks){
-  document.getElementById("list").innerHTML=bunks.map((b,i)=>`
-    <div class="card">
-      <h3>${b.name} ${b.verified?'<span class="badge">✓ Verified</span>':''}</h3>
-      <p>📍 ${b.distance.toFixed(1)} KM dooram</p>
-      <small>${b.address}</small>
-      ${b.phone?`<p>📞 ${b.phone}</p>`:''}
-      <button class="grey" onclick="directions(${b.lat},${b.lng})">🧭 Directions</button>
-      ${b.verified?`
-        <button class="green" onclick="orderWhatsApp(${i})">💬 WhatsApp Order</button>
-        <button onclick="payUpi(${i})">💳 UPI Pay</button>
-      `:''}
-    </div>
-  `).join("");
-  window.currentBunks=bunks;
+  },()=>status.textContent="Location permission ivvu ra",
+  {enableHighAccuracy:true});
 }
 
 function directions(lat,lng){
@@ -118,11 +153,12 @@ function directions(lat,lng){
 }
 
 function orderWhatsApp(i){
-  const b=window.currentBunks[i];
+  const b=currentBunks[i];
+  const user=JSON.parse(localStorage.getItem("petrolpointUser"));
   const msg=`Namaste, naaku fuel kavali.
 Bunk: ${b.name}
-Peru: ${customerName.value}
-Phone: ${customerPhone.value}
+Peru: ${user.name}
+Phone: ${user.phone}
 Fuel: ${fuel.value}
 Litres: ${litres.value}
 Address: ${address.value}
@@ -131,8 +167,8 @@ Na Location: https://www.google.com/maps?q=${userLat},${userLng}`;
 }
 
 function payUpi(i){
-  const b=window.currentBunks[i];
-  window.location.href=`upi://pay?pa=${b.upi}&pn=${encodeURIComponent(b.name)}&cu=INR`;
+  const b=currentBunks[i];
+  location.href=`upi://pay?pa=${b.upi}&pn=${encodeURIComponent(b.name)}&cu=INR`;
 }
 </script>
 </body>
