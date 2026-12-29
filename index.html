@@ -22,25 +22,21 @@ a{color:white;text-decoration:none}
 <h1>⛽ Petrol Point</h1>
 <p>Nandyal Petrol Bunks</p>
 <div class="price">Petrol: ₹117.87/L &nbsp;|&nbsp; Diesel: ₹105.51/L</div>
-
 <p><b>1. Fuel select chey:</b></p>
 <button class="sel active" id="btnPetrol" onclick="setFuel('Petrol')">⛽ Petrol</button>
 <button class="sel" id="btnDiesel" onclick="setFuel('Diesel')">🚛 Diesel</button>
-
 <p><b>2. Quantity select chey:</b></p>
 <button class="sel" onclick="setQty(1,this)">1L</button>
-<button class="sel active" onclick="setQty(2,this)">2L</button>
-<button class="sel" onclick="setQty(5,this)">5L</button>
+<button class="sel" onclick="setQty(2,this)">2L</button>
+<button class="sel active" onclick="setQty(5,this)">5L</button>
 <button class="sel" onclick="setQty(10,this)">10L</button>
 <p id="total"></p>
-
 <p><b>3. Bunk select chey:</b></p>
 <button onclick="findBunks()">📍 Na Location Teesuko</button>
 <p id="status">Button tap chey ra</p>
 <div id="list"></div>
-
 <script>
-let myLat,myLon,fuel="Petrol",qty=2;
+let myLat,myLon,fuel="Petrol",qty=5;
 const PETROL=117.87,DIESEL=105.51;
 const bunks=[
 {name:"Sri Venkateswara Filling Station (HP)",area:"Current Office Opposite",phone:"9440026030",lat:15.47278,lon:78.485862},
