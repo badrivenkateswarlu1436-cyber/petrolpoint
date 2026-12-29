@@ -10,21 +10,29 @@ h1{text-align:center;color:#e65100;margin-bottom:4px}
 .sub{text-align:center;margin-top:0}
 .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
 button{background:#e65100;color:#fff;border:0;padding:12px 14px;border-radius:10px;font-size:15px;margin:6px 4px 0 0}
-.green{background:#25D366}.blue{background:#1976d2}.purple{background:#6a1b9a}.grey{background:#777}
+.green{background:#25D366}.blue{background:#1976d2}.purple{background:#6a1b9a}.grey{background:#777}.red{background:#d32f2f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.cat{background:#fff;border-radius:14px;padding:20px 10px;text-align:center;font-size:17px;font-weight:bold;box-shadow:0 2px 8px #0002;cursor:pointer}
+.cat span{font-size:34px;display:block;margin-bottom:8px}
+.cat.active{border:3px solid #e65100;background:#fff3e0}
 select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
 .total{font-size:20px;font-weight:bold;color:#2e7d32}
 .selected{border:2px solid #e65100}
-.tabs{text-align:center}
+.emergencyBtn{width:100%;text-align:left;font-size:17px;padding:15px}
 </style>
 </head>
 <body>
 
 <h1>⛽ Petrol Point</h1>
-<p class="sub">Petrol aipoyinda? Leda charging kavala?</p>
+<p class="sub">Meeku em kavali? Category select cheyandi</p>
 
-<div class="tabs">
-<button id="petrolTab" onclick="setMode('petrol')">⛽ Petrol Bunks</button>
-<button id="evTab" class="grey" onclick="setMode('ev')">⚡ Charging Stations</button>
+<div class="grid">
+<div class="cat" id="cat-petrol" onclick="setMode('petrol')"><span>⛽</span>Petrol Bunk</div>
+<div class="cat" id="cat-ev" onclick="setMode('ev')"><span>⚡</span>Charging</div>
+<div class="cat" id="cat-mechanic" onclick="setMode('mechanic')"><span>🔧</span>Mechanic</div>
+<div class="cat" id="cat-puncture" onclick="setMode('puncture')"><span>🛞</span>Puncture</div>
+<div class="cat" id="cat-towing" onclick="setMode('towing')"><span>🚛</span>Towing</div>
+<div class="cat" id="cat-emergency" onclick="setMode('emergency')"><span>🚨</span>Emergency</div>
 </div>
 
 <div class="card">
@@ -37,24 +45,36 @@ select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px soli
 <script>
 const PRICES={Petrol:108,Diesel:95};
 
-const BUNKS=[
+const DATA={
+petrol:[
 {name:"Sri Venkateswara Petrol Bunk",area:"Nandyal",lat:15.4786,lng:78.4836,phone:"919999999999"},
 {name:"Indian Oil Petrol Bunk",area:"Nandyal",lat:15.4880,lng:78.4950,phone:"919999999999"},
 {name:"HP Petrol Pump",area:"Nandyal",lat:15.4700,lng:78.4700,phone:"919999999999"}
-];
-
-const CHARGING=[
-{name:"EV Charging Station",area:"Nandyal",lat:15.4820,lng:78.4900,phone:"919999999999",type:"Fast Charging"},
-{name:"Tata Power Charging",area:"Nandyal",lat:15.4750,lng:78.4780,phone:"919999999999",type:"Normal Charging"},
-{name:"Hotel EV Charging Point",area:"Nandyal Highway",lat:15.4950,lng:78.5000,phone:"919999999999",type:"Fast Charging"}
-];
+],
+ev:[
+{name:"EV Charging Station",area:"Nandyal",lat:15.4820,lng:78.4900,phone:"919999999999",info:"🔌 Fast Charging"},
+{name:"Tata Power Charging",area:"Nandyal",lat:15.4750,lng:78.4780,phone:"919999999999",info:"🔌 Normal Charging"}
+],
+mechanic:[
+{name:"Raju Mechanic Shop",area:"Nandyal",lat:15.4800,lng:78.4860,phone:"919999999999",info:"🏍️ Bike / Car Repair"},
+{name:"Sri Auto Works",area:"Nandyal",lat:15.4720,lng:78.4750,phone:"919999999999",info:"🚗 Car Mechanic"}
+],
+puncture:[
+{name:"Anjaneya Puncture Shop",area:"Nandyal",lat:15.4790,lng:78.4840,phone:"919999999999",info:"🛞 Tubeless Puncture"},
+{name:"Highway Puncture Point",area:"Nandyal Highway",lat:15.4920,lng:78.4980,phone:"919999999999",info:"🛞 24 Hours Open"}
+],
+towing:[
+{name:"Sri Towing Service",area:"Nandyal",lat:15.4850,lng:78.4920,phone:"919999999999",info:"🚛 Car / Bike Towing"},
+{name:"Highway Recovery Service",area:"Nandyal Highway",lat:15.4980,lng:78.5020,phone:"919999999999",info:"🚛 24 Hours Service"}
+]
+};
 
 let myLat=null,myLng=null,selected=-1,mode="petrol";
 
 function setMode(m){
  mode=m;selected=-1;
- document.getElementById("petrolTab").className=m==="petrol"?"":"grey";
- document.getElementById("evTab").className=m==="ev"?"":"grey";
+ document.querySelectorAll(".cat").forEach(c=>c.classList.remove("active"));
+ document.getElementById("cat-"+m).classList.add("active");
  showList();
 }
 
@@ -81,28 +101,30 @@ function deliveryCharge(dist,litres){
 function selectBunk(i){selected=i;showList();}
 
 function showList(){
- const data=mode==="petrol"?BUNKS:CHARGING;
- let list=data.map((b,i)=>({...b,i,dist:myLat===null?3:distKm(myLat,myLng,b.lat,b.lng)}))
+ if(mode==="emergency"){
+  document.getElementById("list").innerHTML=`
+  <div class="card" style="border:2px solid #d32f2f">
+   <h3>🚨 Emergency lo unnara?</h3>
+   <button class="emergencyBtn red" onclick="location.href='tel:108'">🚑 Ambulance - 108 ki Call</button>
+   <button class="emergencyBtn blue" onclick="location.href='tel:112'">👮 Police - 112 ki Call</button>
+   <button class="emergencyBtn" onclick="setMode('mechanic')">🔧 Mechanic Kavali</button>
+   <button class="emergencyBtn purple" onclick="setMode('puncture')">🛞 Puncture Ayindi</button>
+   <button class="emergencyBtn grey" onclick="setMode('towing')">🚛 Towing Kavali</button>
+  </div>`;
+  return;
+ }
+
+ let list=DATA[mode].map((b,i)=>({...b,i,dist:myLat===null?3:distKm(myLat,myLng,b.lat,b.lng)}))
  .sort((a,b)=>a.dist-b.dist);
 
  document.getElementById("list").innerHTML=list.map((b,n)=>{
-  if(mode==="ev"){
-   return `<div class="card">
-    <h3>${n===0?'⭐ Daggara Charging: ':'⚡ '}${b.name}</h3>
-    <p>📍 ${b.area} • ${b.dist.toFixed(1)} KM dooram</p>
-    <p>🔌 ${b.type}</p>
-    <button onclick="location.href='tel:+${b.phone}'">📞 Call</button>
-    <button class="purple" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}','_blank')">🧭 Directions</button>
-   </div>`;
-  }
-
   let sel=selected===b.i,box="";
-  if(sel){
+
+  if(mode==="petrol" && sel){
    box=`<hr>
    <label><b>Petrol aa Diesel aa?</b></label>
    <select id="fuel" onchange="calculate(${b.dist})">
-     <option>Petrol</option>
-     <option>Diesel</option>
+     <option>Petrol</option><option>Diesel</option>
    </select>
    <label><b>Enni litres?</b></label>
    <input id="litres" type="number" value="5" min="1" oninput="calculate(${b.dist})">
@@ -111,11 +133,12 @@ function showList(){
   }
 
   return `<div class="card ${sel?'selected':''}">
-   <h3>${n===0?'⭐ Daggara Bunk: ':''}${b.name}</h3>
+   <h3>${n===0?'⭐ Daggara: ':''}${b.name}</h3>
    <p>📍 ${b.area} • ${b.dist.toFixed(1)} KM dooram</p>
+   ${b.info?`<p>${b.info}</p>`:""}
    <button onclick="location.href='tel:+${b.phone}'">📞 Call</button>
    <button class="purple" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}','_blank')">🧭 Directions</button>
-   <button onclick="selectBunk(${b.i})">${sel?'✅ Select Ayindi':'Ee Bunk Select Chey'}</button>
+   ${mode==="petrol"?`<button onclick="selectBunk(${b.i})">${sel?'✅ Select Ayindi':'Ee Bunk Select Chey'}</button>`:""}
    ${box}
   </div>`;
  }).join("");
@@ -132,19 +155,16 @@ function calculate(dist){
  const delivery=deliveryCharge(dist,litres);
  const amount=litres*PRICES[fuel];
  const total=amount+delivery;
-
  document.getElementById("bill").innerHTML=
  `<p>${fuel} ${litres}L × ₹${PRICES[fuel]} = ₹${amount}</p>
   <p>🚚 Delivery charge = ₹${delivery}</p>
   <p class="total">Total = ₹${total}</p>`;
-
  return{fuel,litres,delivery,total};
 }
 
 function orderWhatsApp(i,dist){
- const b=BUNKS[i],bill=calculate(dist);
+ const b=DATA.petrol[i],bill=calculate(dist);
  let loc=myLat===null?"Location ivvaledu":`https://maps.google.com/?q=${myLat},${myLng}`;
-
  let msg=`Anna, naaku ${bill.fuel} delivery kavali.
 Bunk: ${b.name}
 Litres: ${bill.litres}L
@@ -152,11 +172,10 @@ Distance: ${dist.toFixed(1)} KM
 Delivery charge: ₹${bill.delivery}
 Total: ₹${bill.total}
 Na location: ${loc}`;
-
  window.open(`https://wa.me/${b.phone}?text=${encodeURIComponent(msg)}`,"_blank");
 }
 
-showList();
+setMode("petrol");
 </script>
 </body>
 </html>
