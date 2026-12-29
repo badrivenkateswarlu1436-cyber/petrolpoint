@@ -11,7 +11,7 @@ h1{text-align:center;color:#e65100;margin-bottom:4px}
 .card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
 button{background:#e65100;color:#fff;border:0;padding:12px 14px;border-radius:10px;font-size:15px;margin:6px 4px 0 0}
 .green{background:#25D366}.blue{background:#1976d2}.purple{background:#6a1b9a}.grey{background:#777}.red{background:#d32f2f}
-.place{background:#fb641b;width:100%;font-size:18px;padding:15px;font-weight:bold}
+.big{width:100%;font-size:17px;padding:15px;font-weight:bold}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
 .cat{background:#fff;border-radius:14px;padding:20px 10px;text-align:center;font-size:17px;font-weight:bold;box-shadow:0 2px 8px #0002;cursor:pointer}
 .cat span{font-size:34px;display:block;margin-bottom:8px}
@@ -42,10 +42,10 @@ select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px soli
 <script>
 const PRICES={Petrol:108,Diesel:95};
 const UPI_ID="YOURUPI@okaxis";
-let lang="en",myLat=null,myLng=null,selected=-1,mode="petrol",currentBill=null,payment="cod";
+let lang="en",myLat=null,myLng=null,selected=-1,mode="petrol",currentBill=null,payment="",paid=false;
 const T={
-en:{selectLang:"Select Language:",step1:"1. Select Category",step2:"2. Give Your Location 📍",locText:"Give location, we will show nearest places first",locBtn:"📍 Give Location Permission",locDone:"✅ Location found, showing nearest places",locAlert:"Please give location permission",giveFirst:"👆 Give Location First",giveFirstSub:"Then we will detect and show nearest places",near:"3. Near You 👇",nearest:"⭐ Nearest: ",km:"KM away",call:"📞 Call Now",directions:"🧭 Directions",select:"Select This",selected:"✅ Selected",fuel:"Select Fuel",qty:"How many litres?",placeOrder:"🛒 Place Order",paidConfirm:"✅ Payment Done, Confirm Order on WhatsApp",payFirst:"Payment app open ayindi. Payment chesaka kindha button nokkandi",emergencyTitle:"🚨 Are you in Emergency?",ambulance:"🚑 Ambulance - Call 108",police:"👮 Police - Call 112",needMechanic:"🔧 I Need Mechanic",punctureDone:"🛞 Puncture Happened",needTowing:"🚛 I Need Towing",billTitle:"🧾 Bill Details",base:"Base Delivery Charge",distCharge:"Distance Charge",subtotal:"Delivery Subtotal",discount:"Discount (5 litres or more)",noDiscount:"Discount",finalDelivery:"Final Delivery Charge",fuelAmount:"Fuel Amount",total:"Total Amount",payTitle:"💳 Payment Method",cod:"💵 Cash on Delivery - Pay after petrol comes",upi:"📱 UPI - PhonePe / GPay / Paytm",cats:{petrol:"Petrol Bunk",ev:"EV Charging",mechanic:"Mechanic",puncture:"Puncture",towing:"Towing",emergency:"Emergency"}},
-te:{selectLang:"భాష ఎంచుకోండి:",step1:"1. కేటగిరీ ఎంచుకోండి",step2:"2. మీ లొకేషన్ ఇవ్వండి 📍",locText:"లొకేషన్ ఇస్తే దగ్గరలో ఉన్నవి ముందు చూపిస్తాం",locBtn:"📍 లొకేషన్ పర్మిషన్ ఇవ్వండి",locDone:"✅ లొకేషన్ దొరికింది, దగ్గరలో ఉన్నవి చూపిస్తున్నాం",locAlert:"దయచేసి లొకేషన్ పర్మిషన్ ఇవ్వండి",giveFirst:"👆 ముందు లొకేషన్ ఇవ్వండి",giveFirstSub:"అప్పుడు దగ్గరలో ఉన్నవి గుర్తించి ముందు చూపిస్తాం",near:"3. మీ దగ్గరలో ఉన్నవి 👇",nearest:"⭐ అన్నిటికన్నా దగ్గర: ",km:"KM దూరం",call:"📞 ఇప్పుడే కాల్ చేయండి",directions:"🧭 దారి చూపించు",select:"ఇదే కావాలి",selected:"✅ ఎంచుకున్నారు",fuel:"పెట్రోల్ ఆ డీజిల్ ఆ?",qty:"ఎన్ని లీటర్లు?",placeOrder:"🛒 ఆర్డర్ పెట్టండి",paidConfirm:"✅ పేమెంట్ అయింది, WhatsApp లో ఆర్డర్ కన్ఫర్మ్ చేయండి",payFirst:"పేమెంట్ యాప్ ఓపెన్ అయింది. పేమెంట్ చేసాక కింద బటన్ నొక్కండి",emergencyTitle:"🚨 ఎమర్జెన్సీలో ఉన్నారా?",ambulance:"🚑 అంబులెన్స్ - 108 కి కాల్",police:"👮 పోలీస్ - 112 కి కాల్",needMechanic:"🔧 మెకానిక్ కావాలి",punctureDone:"🛞 పంక్చర్ అయింది",needTowing:"🚛 టోయింగ్ కావాలి",billTitle:"🧾 బిల్ వివరాలు",base:"బేస్ డెలివరీ ఛార్జ్",distCharge:"దూరం ఛార్జ్",subtotal:"డెలివరీ మొత్తం",discount:"డిస్కౌంట్ (5 లీటర్లు లేదా ఎక్కువ)",noDiscount:"డిస్కౌంట్",finalDelivery:"ఫైనల్ డెలివరీ ఛార్జ్",fuelAmount:"ఇంధనం మొత్తం",total:"మొత్తం చెల్లించాలి",payTitle:"💳 పేమెంట్ విధానం",cod:"💵 క్యాష్ ఆన్ డెలివరీ - పెట్రోల్ వచ్చాక డబ్బులు ఇవ్వండి",upi:"📱 UPI - PhonePe / GPay / Paytm",cats:{petrol:"పెట్రోల్ బంక్",ev:"EV ఛార్జింగ్",mechanic:"మెకానిక్",puncture:"పంక్చర్",towing:"టోయింగ్",emergency:"ఎమర్జెన్సీ"}}
+en:{selectLang:"Select Language:",step1:"1. Select Category",step2:"2. Give Your Location 📍",locText:"Give location, we will show nearest places first",locBtn:"📍 Give Location Permission",locDone:"✅ Location found, showing nearest places",locAlert:"Please give location permission",giveFirst:"👆 Give Location First",giveFirstSub:"Then we will detect and show nearest places",near:"3. Near You 👇",nearest:"⭐ Nearest: ",km:"KM away",call:"📞 Call Now",directions:"🧭 Directions",select:"Select This",selected:"✅ Selected",fuel:"Select Fuel",qty:"How many litres?",order:"Order on WhatsApp",payNow:"📱 Pay Now via UPI",afterPay:"Payment chesaka kindha Order on WhatsApp nokkandi",emergencyTitle:"🚨 Are you in Emergency?",ambulance:"🚑 Ambulance - Call 108",police:"👮 Police - Call 112",needMechanic:"🔧 I Need Mechanic",punctureDone:"🛞 Puncture Happened",needTowing:"🚛 I Need Towing",billTitle:"🧾 Bill Details",base:"Base Delivery Charge",distCharge:"Distance Charge",subtotal:"Delivery Subtotal",discount:"Discount (5 litres or more)",noDiscount:"Discount",finalDelivery:"Final Delivery Charge",fuelAmount:"Fuel Amount",total:"Total Amount",payTitle:"💳 Payment - Okati Select Cheyandi",cod:"💵 Cash on Delivery",upi:"📱 UPI - PhonePe / GPay / Paytm",cats:{petrol:"Petrol Bunk",ev:"EV Charging",mechanic:"Mechanic",puncture:"Puncture",towing:"Towing",emergency:"Emergency"}},
+te:{selectLang:"భాష ఎంచుకోండి:",step1:"1. కేటగిరీ ఎంచుకోండి",step2:"2. మీ లొకేషన్ ఇవ్వండి 📍",locText:"లొకేషన్ ఇస్తే దగ్గరలో ఉన్నవి ముందు చూపిస్తాం",locBtn:"📍 లొకేషన్ పర్మిషన్ ఇవ్వండి",locDone:"✅ లొకేషన్ దొరికింది, దగ్గరలో ఉన్నవి చూపిస్తున్నాం",locAlert:"దయచేసి లొకేషన్ పర్మిషన్ ఇవ్వండి",giveFirst:"👆 ముందు లొకేషన్ ఇవ్వండి",giveFirstSub:"అప్పుడు దగ్గరలో ఉన్నవి గుర్తించి ముందు చూపిస్తాం",near:"3. మీ దగ్గరలో ఉన్నవి 👇",nearest:"⭐ అన్నిటికన్నా దగ్గర: ",km:"KM దూరం",call:"📞 ఇప్పుడే కాల్ చేయండి",directions:"🧭 దారి చూపించు",select:"ఇదే కావాలి",selected:"✅ ఎంచుకున్నారు",fuel:"పెట్రోల్ ఆ డీజిల్ ఆ?",qty:"ఎన్ని లీటర్లు?",order:"WhatsApp లో ఆర్డర్ చేయండి",payNow:"📱 UPI లో పే చేయండి",afterPay:"పేమెంట్ చేసాక కింద WhatsApp ఆర్డర్ నొక్కండి",emergencyTitle:"🚨 ఎమర్జెన్సీలో ఉన్నారా?",ambulance:"🚑 అంబులెన్స్ - 108 కి కాల్",police:"👮 పోలీస్ - 112 కి కాల్",needMechanic:"🔧 మెకానిక్ కావాలి",punctureDone:"🛞 పంక్చర్ అయింది",needTowing:"🚛 టోయింగ్ కావాలి",billTitle:"🧾 బిల్ వివరాలు",base:"బేస్ డెలివరీ ఛార్జ్",distCharge:"దూరం ఛార్జ్",subtotal:"డెలివరీ మొత్తం",discount:"డిస్కౌంట్ (5 లీటర్లు లేదా ఎక్కువ)",noDiscount:"డిస్కౌంట్",finalDelivery:"ఫైనల్ డెలివరీ ఛార్జ్",fuelAmount:"ఇంధనం మొత్తం",total:"మొత్తం చెల్లించాలి",payTitle:"💳 పేమెంట్ - ఒకటి ఎంచుకోండి",cod:"💵 క్యాష్ ఆన్ డెలివరీ",upi:"📱 UPI - PhonePe / GPay / Paytm",cats:{petrol:"పెట్రోల్ బంక్",ev:"EV ఛార్జింగ్",mechanic:"మెకానిక్",puncture:"పంక్చర్",towing:"టోయింగ్",emergency:"ఎమర్జెన్సీ"}}
 };
 const ICONS={petrol:"⛽",ev:"⚡",mechanic:"🔧",puncture:"🛞",towing:"🚛",emergency:"🚨"};
 const DATA={
@@ -56,11 +56,11 @@ puncture:[{name:"Anjaneya Puncture Shop",area:"Nandyal",lat:15.4790,lng:78.4840,
 towing:[{name:"Sri Towing Service",area:"Nandyal",lat:15.4850,lng:78.4920,phone:"919999999999",info:"🚛 Car / Bike Towing"},{name:"Highway Recovery Service",area:"Nandyal Highway",lat:15.4980,lng:78.5020,phone:"919999999999",info:"🚛 24 Hours Service"}]
 };
 function setLang(l){lang=l;render();}
-function setMode(m){mode=m;selected=-1;render();}
+function setMode(m){mode=m;selected=-1;payment="";paid=false;render();}
 function getLocation(){navigator.geolocation.getCurrentPosition(p=>{myLat=p.coords.latitude;myLng=p.coords.longitude;render();},()=>alert(T[lang].locAlert));}
 function distKm(a,b,c,d){const R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180;const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));}
-function selectBunk(i){selected=i;render();}
-function setPayment(p){payment=p;}
+function selectBunk(i){selected=i;payment="";paid=false;render();}
+function setPayment(p,dist){payment=p;paid=false;calculate(dist);}
 function render(){const t=T[lang];
 document.getElementById("langLabel").innerText=t.selectLang;
 document.getElementById("lang-en").classList.toggle("active",lang==="en");
@@ -88,10 +88,9 @@ if(mode==="petrol"&&sel){box=`<hr><label><b>${t.fuel}</b></label>
 <input id="litres" type="number" value="5" min="1" oninput="calculate(${b.dist})">
 <div id="bill"></div>
 <div class="pay"><b>${t.payTitle}</b>
-<label><input type="radio" name="pay" ${payment==="cod"?"checked":""} onchange="setPayment('cod')"> ${t.cod}</label>
-<label><input type="radio" name="pay" ${payment==="upi"?"checked":""} onchange="setPayment('upi')"> ${t.upi}</label></div>
-<button class="place" onclick="placeOrder(${b.i},${b.dist})">${t.placeOrder}</button>
-<div id="afterPay"></div>`;}
+<label><input type="radio" name="pay" ${payment==="cod"?"checked":""} onchange="setPayment('cod',${b.dist})"> ${t.cod}</label>
+<label><input type="radio" name="pay" ${payment==="upi"?"checked":""} onchange="setPayment('upi',${b.dist})"> ${t.upi}</label></div>
+<div id="action"></div>`;}
 return `<div class="card ${sel?'selected':''}"><h3>${n===0?t.nearest:''}${b.name}</h3>
 <p>📍 ${b.area} • ${b.dist.toFixed(1)} ${t.km}</p>${b.info?`<p>${b.info}</p>`:""}
 <button onclick="location.href='tel:+${b.phone}'">${t.call}</button>
@@ -115,18 +114,20 @@ document.getElementById("bill").innerHTML=`<div class="bill">
 <p><b>${t.finalDelivery} = ₹${delivery}</b></p><hr>
 <p>${t.fuelAmount} ₹${amount} + ${t.finalDelivery} ₹${delivery}</p>
 <p class="total">${t.total} = ₹${total}</p></div>`;
+showAction(dist);
 return currentBill;}
-function placeOrder(i,dist){
- calculate(dist);
- if(payment==="cod"){orderWhatsApp(i,dist,"Cash on Delivery - Order Confirmed");}
- else{
-  const t=T[lang];
-  document.getElementById("afterPay").innerHTML=`<p>${t.payFirst}</p>
-  <button class="green" style="width:100%;padding:15px" onclick="orderWhatsApp(${i},${dist},'UPI Paid - Order Confirmed')">${t.paidConfirm}</button>`;
-  location.href=`upi://pay?pa=${UPI_ID}&pn=PetrolPoint&am=${currentBill.total}&cu=INR&tn=PetrolPointOrder`;
- }
-}
-function orderWhatsApp(i,dist,payText){const b=DATA.petrol[i],bill=calculate(dist);
+function showAction(dist){const t=T[lang];const a=document.getElementById("action");if(!a)return;
+if(payment==="cod"){
+ a.innerHTML=`<button class="green big" onclick="orderWhatsApp(${selected},${dist})">${t.order}</button>`;
+}else if(payment==="upi"&&!paid){
+ a.innerHTML=`<button class="blue big" onclick="payUPI(${dist})">${t.payNow} ₹${currentBill.total}</button>`;
+}else if(payment==="upi"&&paid){
+ a.innerHTML=`<p>✅ ${t.afterPay}</p><button class="green big" onclick="orderWhatsApp(${selected},${dist})">${t.order}</button>`;
+}else{a.innerHTML="";}}
+function payUPI(dist){paid=true;showAction(dist);
+location.href=`upi://pay?pa=${UPI_ID}&pn=PetrolPoint&am=${currentBill.total}&cu=INR&tn=PetrolPointOrder`;}
+function orderWhatsApp(i,dist){const b=DATA.petrol[i],bill=calculate(dist);
+const payText=payment==="cod"?"Cash on Delivery":"UPI Paid";
 let msg=`Anna, naaku ${bill.fuel} delivery kavali.
 Bunk: ${b.name}
 Litres: ${bill.litres}L
