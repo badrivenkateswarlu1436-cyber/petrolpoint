@@ -30,7 +30,7 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:1
 .payoption{display:block;background:#fff;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
 .payoption input{width:auto}
 .emergency a{display:block;background:#d32f2f;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
-.hidden{display:none}small{color:#555}
+.hidden{display:none!important}small{color:#555}
 #otpShow{background:#e8f5e9;padding:12px;border-radius:10px;text-align:center;font-weight:bold}
 .adminRow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
 .bunkAdmin{background:#fff8ec;border:1px solid #ffd28a;border-radius:12px;padding:12px;margin:10px 0}
@@ -77,10 +77,10 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:1
     <div id="adminBox" class="hidden">
       <h3>👑 Admin - My Earnings</h3>
       <div id="adminData"></div>
-      <button class="main blue" onclick="document.getElementById('adminBox').classList.add('hidden')">Close</button>
+      <button class="main blue" onclick="closeAdmin()">Close</button>
     </div>
 
-    <div class="grid">
+    <div class="grid" id="catGrid">
       <button class="cat active" onclick="showSection('bunks',this)"><span>⛽</span><i id="c1"></i></button>
       <button class="cat" onclick="showSection('ev',this)"><span>🔌</span><i id="c2"></i></button>
       <button class="cat" onclick="showSection('mechanic',this)"><span>🔧</span><i id="c3"></i></button>
@@ -222,7 +222,15 @@ function openAdmin(){
     <div class="adminRow" style="font-size:20px"><span>💰 Gross Earnings</span><b>₹${gross}</b></div>`;
   $("adminData").innerHTML=html;
   $("adminBox").classList.remove("hidden");
+  $("catGrid").classList.add("hidden");
+  ["bunks","ev","mechanic","puncture","towing","emergency"].forEach(x=>$(x).classList.add("hidden"));
   $("adminBox").scrollIntoView({behavior:"smooth"});
+}
+
+function closeAdmin(){
+  $("adminBox").classList.add("hidden");
+  $("catGrid").classList.remove("hidden");
+  $("bunks").classList.remove("hidden");
 }
 
 function settleBunk(i){
