@@ -174,12 +174,16 @@ function openAdmin(){
   if(prompt("Enter Admin PIN")!==ADMIN_PIN)return alert("Wrong PIN");
   const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
   let html="<h4>⛽ Bunk Wise Commission</h4>";
-  BUNKS.forEach(b=>{
+  let gross=0,totalPending=0,totalSettled=0;
+  BUNKS.forEach((b,i)=>{
     const bo=orders.filter(o=>o.bunk===b.name);
     const litres=bo.reduce((s,o)=>s+o.litres,0);
     const baseEarn=bo.reduce((s,o)=>s+o.baseEarning,0);
     const bunkComm=bo.reduce((s,o)=>s+o.bunkCommission,0);
     const totalEarn=bo.reduce((s,o)=>s+o.myEarning,0);
+    const settled=Number(localStorage.getItem("pp_settled_"+b.name)||0);
+    const pending=totalEarn-settled;
+    gross+=totalEarn;totalPending+=pending;totalSettled+=settled;
     html+=`
     <div class="bunkAdmin">
       <b>${b.name}</b><br><small>${b.brand}</small>
@@ -188,15 +192,33 @@ function openAdmin(){
       <div class="adminRow"><span>Base Earning</span><b>₹${baseEarn}</b></div>
       <div class="adminRow"><span>Bunk Commission (₹2/L)</span><b>₹${bunkComm}</b></div>
       <div class="adminRow"><span>My Earning from this Bunk</span><b>₹${totalEarn}</b></div>
+      <div class="adminRow"><span>✅ Settled (Received)</span><b>₹${settled}</b></div>
+      <div class="adminRow"><span>⏳ Pending (Bunk ivvalsindhi)</span><b>₹${pending}</b></div>
+      <button class="btn select" onclick="settleBunk(${i})">✅ Mark Settled</button>
     </div>`;
   });
-  const totalEarn=orders.reduce((s,o)=>s+o.myEarning,0);
   html+=`
     <div class="adminRow"><span>Total Orders (All Bunks)</span><b>${orders.length}</b></div>
-    <div class="adminRow"><span>My Total Earnings</span><b>₹${totalEarn}</b></div>`;
+    <div class="adminRow"><span>✅ Total Settled</span><b>₹${totalSettled}</b></div>
+    <div class="adminRow"><span>⏳ Total Pending</span><b>₹${totalPending}</b></div>
+    <div class="adminRow" style="font-size:20px"><span>💰 Gross Earnings</span><b>₹${gross}</b></div>`;
   $("adminData").innerHTML=html;
   $("adminBox").classList.remove("hidden");
   $("adminBox").scrollIntoView({behavior:"smooth"});
+}
+
+function settleBunk(i){
+  const b=BUNKS[i];
+  const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
+  const totalEarn=orders.filter(o=>o.bunk===b.name).reduce((s,o)=>s+o.myEarning,0);
+  const settled=Number(localStorage.getItem("pp_settled_"+b.name)||0);
+  const pending=totalEarn-settled;
+  if(pending<=0)return alert("Pending em ledhu ra");
+  const amt=Number(prompt(b.name+" nunchi entha vachindi?",pending));
+  if(!amt||amt<=0)return;
+  localStorage.setItem("pp_settled_"+b.name,settled+amt);
+  alert("₹"+amt+" settled ga mark chesa");
+  openAdmin();
 }
 
 function setLang(l){
