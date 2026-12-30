@@ -34,6 +34,7 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:1
 #otpShow{background:#e8f5e9;padding:12px;border-radius:10px;text-align:center;font-weight:bold}
 .adminRow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
 .bunkAdmin{background:#fff8ec;border:1px solid #ffd28a;border-radius:12px;padding:12px;margin:10px 0}
+.userRow{background:#eef4ff;border-radius:12px;padding:12px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -146,6 +147,14 @@ function showLoyalty(){
   const left=6-((c+1)%6||6);
   $("loyaltyInfo").innerText=t.ordersDone+c+(left===0?t.nextDiscount:" | "+left+t.moreForDiscount);
 }
+function saveUserToList(){
+  if(!currentUser)return;
+  const users=JSON.parse(localStorage.getItem("pp_users")||"[]");
+  if(!users.find(u=>u.mobile===currentUser.mobile)){
+    users.push({name:currentUser.name,mobile:currentUser.mobile,date:new Date().toISOString()});
+    localStorage.setItem("pp_users",JSON.stringify(users));
+  }
+}
 
 function sendOTP(){
   const t=TEXT[lang];
@@ -161,14 +170,11 @@ function verifyOTP(){
   if($("userOtp").value.trim()!==generatedOTP)return alert(TEXT[lang].wrongOtp);
   currentUser={name:$("userName").value.trim(),mobile:$("userMobile").value.trim()};
   localStorage.setItem("petrolpoint_user",JSON.stringify(currentUser));
-  const users=JSON.parse(localStorage.getItem("pp_users")||"[]");
-  if(!users.find(u=>u.mobile===currentUser.mobile)){
-    users.push({name:currentUser.name,mobile:currentUser.mobile,date:new Date().toISOString()});
-    localStorage.setItem("pp_users",JSON.stringify(users));
-  }
+  saveUserToList();
   openApp();
 }
 function openApp(){
+  saveUserToList();
   $("authBox").classList.add("hidden");$("mainApp").classList.remove("hidden");
   $("welcome").innerText=TEXT[lang].welcome+currentUser.name;
   showLoyalty();loadLocation();
@@ -180,8 +186,10 @@ function openAdmin(){
   const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
   const users=JSON.parse(localStorage.getItem("pp_users")||"[]");
   let html="<h4>👥 Total Users: "+users.length+"</h4>";
-  users.forEach(u=>{
-    html+=`<div class="adminRow"><span>${u.name}</span><b>${u.mobile}</b></div>`;
+  if(users.length===0)html+="<p>Inka evaru account create cheyyaledhu</p>";
+  users.forEach((u,i)=>{
+    const d=u.date?new Date(u.date).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-";
+    html+=`<div class="userRow"><b>${i+1}. ${u.name}</b><br>📱 ${u.mobile}<br><small>🕐 Account create chesindhi: ${d}</small></div>`;
   });
   html+="<h4>⛽ Bunk Wise Commission</h4>";
   let gross=0,totalPending=0,totalSettled=0;
