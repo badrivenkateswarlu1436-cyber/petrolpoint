@@ -13,7 +13,7 @@ header h1{margin:0;font-size:30px}
 .lang{text-align:right;margin-bottom:10px}
 .lang button{padding:8px 14px;border:0;border-radius:20px;background:#ddd;font-weight:bold}
 .lang button.active{background:#ff9800;color:#fff}
-.location,.card{background:#fff;padding:16px;border-radius:16px;margin:12px 0;box-shadow:0 2px 8px #0001}
+.location,.card,#authBox{background:#fff;padding:16px;border-radius:16px;margin:12px 0;box-shadow:0 2px 8px #0001}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .cat{background:#fff;border:0;border-radius:16px;padding:18px 5px;font-weight:bold;box-shadow:0 2px 8px #0001}
 .cat span{display:block;font-size:32px;margin-bottom:8px}
@@ -22,14 +22,16 @@ header h1{margin:0;font-size:30px}
 .btn{border:0;border-radius:10px;padding:11px 13px;margin:8px 3px 0 0;font-weight:bold}
 .select{background:#ff9800;color:#fff}.dir{background:#eee}
 #orderBox{background:#fff8ec;border:1px solid #ffd28a;padding:16px;border-radius:16px;margin-top:14px}
-input[type=number]{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
 .main{width:100%;background:#25d366;color:#fff;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px}
-.blue{background:#0b3d91}
+.blue{background:#0b3d91}.orange{background:#ff9800}
 .bill div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
 .bill .total{font-size:20px;font-weight:bold;border:0}
 .payoption{display:block;background:#fff;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
+.payoption input{width:auto}
 .emergency a{display:block;background:#d32f2f;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
 .hidden{display:none}small{color:#555}
+#otpShow{background:#e8f5e9;padding:12px;border-radius:10px;text-align:center;font-weight:bold}
 </style>
 </head>
 <body>
@@ -41,54 +43,78 @@ input[type=number]{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;bo
     <button id="teBtn" onclick="setLang('te')">తెలుగు</button>
   </div>
 
-  <div class="location"><b id="locTitle"></b><div id="myLocation"></div></div>
-
-  <div class="grid">
-    <button class="cat active" onclick="showSection('bunks',this)"><span>⛽</span><i id="c1"></i></button>
-    <button class="cat" onclick="showSection('ev',this)"><span>🔌</span><i id="c2"></i></button>
-    <button class="cat" onclick="showSection('mechanic',this)"><span>🔧</span><i id="c3"></i></button>
-    <button class="cat" onclick="showSection('puncture',this)"><span>🛞</span><i id="c4"></i></button>
-    <button class="cat" onclick="showSection('towing',this)"><span>🚛</span><i id="c5"></i></button>
-    <button class="cat" onclick="showSection('emergency',this)"><span>🚨</span><i id="c6"></i></button>
+  <!-- ACCOUNT CREATE -->
+  <div id="authBox">
+    <h2 id="authTitle"></h2>
+    <div id="step1">
+      <label id="nameLabel"></label>
+      <input id="userName" type="text" placeholder="Your name">
+      <label id="mobileLabel"></label>
+      <input id="userMobile" type="tel" maxlength="10" placeholder="10 digit mobile number">
+      <button class="main orange" id="sendOtpBtn" onclick="sendOTP()"></button>
+    </div>
+    <div id="step2" class="hidden">
+      <p id="otpShow"></p>
+      <label id="otpLabel"></label>
+      <input id="userOtp" type="number" placeholder="Enter OTP">
+      <button class="main" id="verifyBtn" onclick="verifyOTP()"></button>
+      <button class="main blue" id="backBtn" onclick="backToStep1()"></button>
+    </div>
   </div>
 
-  <section id="bunks"><h2 id="bunkHeading"></h2><p id="bunkText"></p><div id="bunkList"></div></section>
-  <section id="ev" class="hidden"><div class="card"><h3 id="evTitle"></h3><p id="evText"></p></div></section>
-  <section id="mechanic" class="hidden"><div class="card"><h3 id="mechTitle"></h3><p id="mechText"></p></div></section>
-  <section id="puncture" class="hidden"><div class="card"><h3 id="puncTitle"></h3><p id="puncText"></p></div></section>
-  <section id="towing" class="hidden"><div class="card"><h3 id="towTitle"></h3><p id="towText"></p></div></section>
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden">
+    <div class="location">
+      <b id="welcome"></b>
+      <button class="btn dir" style="float:right" onclick="logout()" id="logoutBtn"></button>
+      <div style="clear:both"></div><br>
+      <b id="locTitle"></b><div id="myLocation"></div>
+    </div>
 
-  <section id="emergency" class="hidden emergency">
-    <h2 id="emTitle"></h2>
-    <a href="tel:108" id="call108"></a>
-    <a href="tel:112" id="call112"></a>
-    <a href="tel:100" id="call100"></a>
-  </section>
+    <div class="grid">
+      <button class="cat active" onclick="showSection('bunks',this)"><span>⛽</span><i id="c1"></i></button>
+      <button class="cat" onclick="showSection('ev',this)"><span>🔌</span><i id="c2"></i></button>
+      <button class="cat" onclick="showSection('mechanic',this)"><span>🔧</span><i id="c3"></i></button>
+      <button class="cat" onclick="showSection('puncture',this)"><span>🛞</span><i id="c4"></i></button>
+      <button class="cat" onclick="showSection('towing',this)"><span>🚛</span><i id="c5"></i></button>
+      <button class="cat" onclick="showSection('emergency',this)"><span>🚨</span><i id="c6"></i></button>
+    </div>
 
-  <div id="orderBox" class="hidden">
-    <h3 id="orderTitle"></h3>
-    <label id="litresLabel"></label>
-    <input id="litres" type="number" value="5" min="1" oninput="calculate()">
-    <label id="priceLabel"></label>
-    <input id="price" type="number" value="108" oninput="calculate()">
+    <section id="bunks"><h2 id="bunkHeading"></h2><p id="bunkText"></p><div id="bunkList"></div></section>
+    <section id="ev" class="hidden"><div class="card"><h3 id="evTitle"></h3><p id="evText"></p></div></section>
+    <section id="mechanic" class="hidden"><div class="card"><h3 id="mechTitle"></h3><p id="mechText"></p></div></section>
+    <section id="puncture" class="hidden"><div class="card"><h3 id="puncTitle"></h3><p id="puncText"></p></div></section>
+    <section id="towing" class="hidden"><div class="card"><h3 id="towTitle"></h3><p id="towText"></p></div></section>
 
-    <h3 id="billTitle"></h3>
-    <div class="bill" id="bill"></div>
+    <section id="emergency" class="hidden emergency">
+      <h2 id="emTitle"></h2>
+      <a href="tel:108" id="call108"></a>
+      <a href="tel:112" id="call112"></a>
+      <a href="tel:100" id="call100"></a>
+    </section>
 
-    <h3 id="paymentTitle"></h3>
-    <label class="payoption"><input type="radio" name="payment" value="COD" checked onchange="paymentChanged()"> <span id="codLabel"></span></label>
-    <label class="payoption"><input type="radio" name="payment" value="UPI" onchange="paymentChanged()"> <span id="upiLabel"></span></label>
-
-    <button class="main blue hidden" id="payBtn" onclick="payUPI()"></button>
-    <button class="main hidden" id="paidBtn" onclick="confirmOrder()"></button>
-    <button class="main" id="confirmBtn" onclick="confirmOrder()"></button>
+    <div id="orderBox" class="hidden">
+      <h3 id="orderTitle"></h3>
+      <label id="litresLabel"></label>
+      <input id="litres" type="number" value="5" min="1" oninput="calculate()">
+      <label id="priceLabel"></label>
+      <input id="price" type="number" value="108" oninput="calculate()">
+      <h3 id="billTitle"></h3>
+      <div class="bill" id="bill"></div>
+      <h3 id="paymentTitle"></h3>
+      <label class="payoption"><input type="radio" name="payment" value="COD" checked onchange="paymentChanged()"> <span id="codLabel"></span></label>
+      <label class="payoption"><input type="radio" name="payment" value="UPI" onchange="paymentChanged()"> <span id="upiLabel"></span></label>
+      <button class="main blue hidden" id="payBtn" onclick="payUPI()"></button>
+      <button class="main hidden" id="paidBtn" onclick="confirmOrder()"></button>
+      <button class="main" id="confirmBtn" onclick="confirmOrder()"></button>
+    </div>
   </div>
 </div>
 
 <script>
 const TEXT={
-en:{tagline:"Out of petrol? Don't worry, PetrolPoint is here",loc:"📍 Your Location",getting:"Getting your location...",viewMap:"View on map",allow:"Please allow location permission",c1:"Petrol Bunk",c2:"EV Charging",c3:"Mechanic",c4:"Puncture",c5:"Towing",c6:"Emergency",bunkHeading:"⛽ Nearby Petrol Bunks",bunkText:"No vehicle? No problem. Place an order and the bunk will deliver petrol to you.",evTitle:"🔌 EV Charging",evText:"Nearby EV charging stations will appear here.",mechTitle:"🔧 Mechanic",mechText:"Nearby mechanic details will appear here.",puncTitle:"🛞 Puncture",puncText:"Nearby puncture shop details will appear here.",towTitle:"🚛 Towing",towText:"Nearby towing service details will appear here.",emTitle:"🚨 Emergency",call108:"📞 Call 108 - Ambulance",call112:"📞 Call 112 - Emergency",call100:"📞 Call 100 - Police",nearest:"⭐ Nearest",away:"km away",selectThis:"Select This",directions:"🧭 Directions",litres:"How many litres?",price:"Petrol price per litre ₹",bill:"🧾 Bill Details",petrol:"Petrol",base:"Base Delivery Charge",distanceCharge:"Distance Charge",deliverySubtotal:"Delivery Subtotal",discount:"Discount (5 litres or more)",finalDelivery:"Final Delivery Charge",total:"Total Amount",payment:"Payment Option",cod:"💵 Cash on Delivery",upi:"📱 UPI",payNow:"💳 Pay with UPI",paymentDone:"✅ Payment Done - Confirm Order",confirm:"✅ Confirm Order on WhatsApp",selectFirst:"Please select a bunk first",noWhatsApp:"This bunk's WhatsApp number is not added yet",noUpi:"This bunk's UPI ID is not added yet"},
-te:{tagline:"పెట్రోల్ అయిపోయిందా? భయపడకు, PetrolPoint ఉంది",loc:"📍 మీ లొకేషన్",getting:"మీ లొకేషన్ తీసుకుంటుంది...",viewMap:"మ్యాప్‌లో చూడండి",allow:"దయచేసి లొకేషన్ అనుమతి ఇవ్వండి",c1:"పెట్రోల్ బంక్",c2:"EV ఛార్జింగ్",c3:"మెకానిక్",c4:"పంక్చర్",c5:"టోయింగ్",c6:"అత్యవసరం",bunkHeading:"⛽ దగ్గరలోని పెట్రోల్ బంకులు",bunkText:"వాహనం లేకపోయినా పర్లేదు. ఆర్డర్ పెట్టండి, బంకు వాళ్లే వచ్చి పెట్రోల్ ఇస్తారు.",evTitle:"🔌 EV ఛార్జింగ్",evText:"దగ్గరలోని EV ఛార్జింగ్ స్టేషన్లు ఇక్కడ వస్తాయి.",mechTitle:"🔧 మెకానిక్",mechText:"దగ్గరలోని మెకానిక్ వివరాలు ఇక్కడ వస్తాయి.",puncTitle:"🛞 పంక్చర్",puncText:"దగ్గరలోని పంక్చర్ షాపు వివరాలు ఇక్కడ వస్తాయి.",towTitle:"🚛 టోయింగ్",towText:"దగ్గరలోని టోయింగ్ సర్వీస్ వివరాలు ఇక్కడ వస్తాయి.",emTitle:"🚨 అత్యవసరం",call108:"📞 108కు కాల్ చేయండి - అంబులెన్స్",call112:"📞 112కు కాల్ చేయండి - అత్యవసరం",call100:"📞 100కు కాల్ చేయండి - పోలీస్",nearest:"⭐ అత్యంత దగ్గర",away:"కి.మీ. దూరం",selectThis:"దీన్ని ఎంచుకోండి",directions:"🧭 దారి చూపించు",litres:"ఎన్ని లీటర్లు?",price:"లీటర్ పెట్రోల్ ధర ₹",bill:"🧾 బిల్లు వివరాలు",petrol:"పెట్రోల్",base:"బేస్ డెలివరీ ఛార్జీ",distanceCharge:"దూరం ఛార్జీ",deliverySubtotal:"డెలివరీ మొత్తం",discount:"డిస్కౌంట్ (5 లీటర్లు లేదా ఎక్కువ)",finalDelivery:"చివరి డెలివరీ ఛార్జీ",total:"మొత్తం",payment:"చెల్లింపు ఎంపిక",cod:"💵 డెలివరీ తర్వాత నగదు",upi:"📱 UPI",payNow:"💳 UPIతో చెల్లించండి",paymentDone:"✅ చెల్లింపు అయింది - ఆర్డర్ ఖరారు చేయండి",confirm:"✅ WhatsAppలో ఆర్డర్ ఖరారు చేయండి",selectFirst:"ముందు ఒక బంకును ఎంచుకోండి",noWhatsApp:"ఈ బంకు WhatsApp నంబర్ ఇంకా పెట్టలేదు",noUpi:"ఈ బంకు UPI ID ఇంకా పెట్టలేదు"}
+en:{tagline:"Out of petrol? Don't worry, PetrolPoint is here",authTitle:"👤 Create Account",name:"Your Name",mobile:"Mobile Number",sendOtp:"📩 Send OTP",otp:"Enter OTP",verify:"✅ Verify OTP",back:"⬅ Back",enterName:"Please enter your name",enterMobile:"Please enter correct 10 digit mobile number",yourOtp:"Your OTP (testing only): ",wrongOtp:"Wrong OTP, try again",welcome:"👋 Welcome, ",logout:"Logout",loc:"📍 Your Location",getting:"Getting your location...",viewMap:"View on map",allow:"Please allow location permission",c1:"Petrol Bunk",c2:"EV Charging",c3:"Mechanic",c4:"Puncture",c5:"Towing",c6:"Emergency",bunkHeading:"⛽ Nearby Petrol Bunks",bunkText:"No vehicle? No problem. Place an order and the bunk will deliver petrol to you.",evTitle:"🔌 EV Charging",evText:"Nearby EV charging stations will appear here.",mechTitle:"🔧 Mechanic",mechText:"Nearby mechanic details will appear here.",puncTitle:"🛞 Puncture",puncText:"Nearby puncture shop details will appear here.",towTitle:"🚛 Towing",towText:"Nearby towing service details will appear here.",emTitle:"🚨 Emergency",call108:"📞 Call 108 - Ambulance",call112:"📞 Call 112 - Emergency",call100:"📞 Call 100 - Police",nearest:"⭐ Nearest",away:"km away",selectThis:"Select This",directions:"🧭 Directions",litres:"How many litres?",price:"Petrol price per litre ₹",bill:"🧾 Bill Details",petrol:"Petrol",base:"Base Delivery Charge",distanceCharge:"Distance Charge",deliverySubtotal:"Delivery Subtotal",discount:"Discount (5 litres or more)",finalDelivery:"Final Delivery Charge",total:"Total Amount",payment:"Payment Option",cod:"💵 Cash on Delivery",upi:"📱 UPI",payNow:"💳 Pay with UPI",paymentDone:"✅ Payment Done - Confirm Order",confirm:"✅ Confirm Order on WhatsApp",selectFirst:"Please select a bunk first",noWhatsApp:"This bunk's WhatsApp number is not added yet",noUpi:"This bunk's UPI ID is not added yet"},
+te:{tagline:"పెట్రోల్ అయిపోయిందా? భయపడకు, PetrolPoint ఉంది",authTitle:"👤 అకౌంట్ సృష్టించండి",name:"మీ పేరు",mobile:"మొబైల్ నంబర్",sendOtp:"📩 OTP పంపండి",otp:"OTP నమోదు చేయండి",verify:"✅ OTP ధృవీకరించండి",back:"⬅ వెనక్కి",enterName:"దయచేసి మీ పేరు నమోదు చేయండి",enterMobile:"సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి",yourOtp:"మీ OTP (టెస్టింగ్ కోసం): ",wrongOtp:"తప్పు OTP, మళ్లీ ప్రయత్నించండి",welcome:"👋 స్వాగతం, ",logout:"లాగౌట్",loc:"📍 మీ లొకేషన్",getting:"మీ లొకేషన్ తీసుకుంటుంది...",viewMap:"మ్యాప్‌లో చూడండి",allow:"దయచేసి లొకేషన్ అనుమతి ఇవ్వండి",c1:"పెట్రోల్ బంక్",c2:"EV ఛార్జింగ్",c3:"మెకానిక్",c4:"పంక్చర్",c5:"టోయింగ్",c6:"అత్యవసరం",bunkHeading:"⛽ దగ్గరలోని పెట్రోల్ బంకులు",bunkText:"వాహనం లేకపోయినా పర్లేదు. ఆర్డర్ పెట్టండి, బంకు వాళ్లే వచ్చి పెట్రోల్ ఇస్తారు.",evTitle:"🔌 EV ఛార్జింగ్",evText:"దగ్గరలోని EV ఛార్జింగ్ స్టేషన్లు ఇక్కడ వస్తాయి.",mechTitle:"🔧 మెకానిక్",mechText:"దగ్గరలోని మెకానిక్ వివరాలు ఇక్కడ వస్తాయి.",puncTitle:"🛞 పంక్చర్",puncText:"దగ్గరలోని పంక్చర్ షాపు వివరాలు ఇక్కడ వస్తాయి.",towTitle:"🚛 టోయింగ్",towText:"దగ్గరలోని టోయింగ్ సర్వీస్ వివరాలు ఇక్కడ వస్తాయి.",emTitle:"🚨 అత్యవసరం",call108:"📞 108కు కాల్ చేయండి - అంబులెన్స్",call112:"📞 112కు కాల్ చేయండి - అత్యవసరం",call100:"📞 100కు కాల్ చేయండి - పోలీస్",nearest:"⭐ అత్యంత దగ్గర",away:"కి.మీ. దూరం",selectThis:"దీన్ని ఎంచుకోండి",directions:"🧭 దారి చూపించు",litres:"ఎన్ని లీటర్లు?",price:"లీటర్ పెట్రోల్ ధర ₹",bill:"🧾 బిల్లు వివరాలు",petrol:"పెట్రోల్",base:"బేస్ డెలివరీ ఛార్జీ",distanceCharge:"దూరం ఛార్జీ",deliverySubtotal:"డెలివరీ మొత్తం",discount:"డిస్కౌంట్ (5 లీటర్లు లేదా ఎక్కువ)",finalDelivery:"చివరి డెలివరీ ఛార్జీ",total:"మొత్తం",payment:"చెల్లింపు ఎంపిక",cod:"💵 డెలివరీ తర్వాత నగదు",upi:"📱 UPI",payNow:"💳 UPIతో చెల్లించండి",paymentDone:"✅ చెల్లింపు అయింది - ఆర్డర్ ఖరారు చేయండి",confirm:"✅ WhatsAppలో ఆర్డర్ ఖరారు చేయండి",selectFirst:"ముందు ఒక బంకును ఎంచుకోండి",noWhatsApp:"ఈ బంకు WhatsApp నంబర్ ఇంకా పెట్టలేదు",noUpi:"ఈ బంకు UPI ID ఇంకా పెట్టలేదు"}
 };
 
 const BUNKS=[
@@ -98,14 +124,55 @@ const BUNKS=[
 {name:"Venkatapuram Petrol Pump",brand:"Petrol Pump",address:"Venkatapuram, Udumalpuram, AP 518502",lat:15.48219,lng:78.43556,whatsapp:"91XXXXXXXXXX",upi:"XXXX@upi"}
 ];
 
-let lang="en",myLat=null,myLng=null,selectedBunk=null,billData={};
+let lang="en",myLat=null,myLng=null,selectedBunk=null,billData={},generatedOTP="",currentUser=null;
 const $=id=>document.getElementById(id);
+
+function sendOTP(){
+  const t=TEXT[lang];
+  const name=$("userName").value.trim();
+  const mobile=$("userMobile").value.trim();
+  if(!name)return alert(t.enterName);
+  if(!/^[6-9]\d{9}$/.test(mobile))return alert(t.enterMobile);
+  generatedOTP=String(Math.floor(1000+Math.random()*9000));
+  $("otpShow").innerText=t.yourOtp+generatedOTP;
+  $("step1").classList.add("hidden");
+  $("step2").classList.remove("hidden");
+}
+
+function backToStep1(){
+  $("step2").classList.add("hidden");
+  $("step1").classList.remove("hidden");
+}
+
+function verifyOTP(){
+  if($("userOtp").value.trim()!==generatedOTP)return alert(TEXT[lang].wrongOtp);
+  currentUser={name:$("userName").value.trim(),mobile:$("userMobile").value.trim()};
+  localStorage.setItem("petrolpoint_user",JSON.stringify(currentUser));
+  openApp();
+}
+
+function openApp(){
+  $("authBox").classList.add("hidden");
+  $("mainApp").classList.remove("hidden");
+  $("welcome").innerText=TEXT[lang].welcome+currentUser.name;
+  loadLocation();
+}
+
+function logout(){
+  localStorage.removeItem("petrolpoint_user");
+  location.reload();
+}
 
 function setLang(l){
   lang=l;const t=TEXT[l];
   $("enBtn").classList.toggle("active",l==="en");
   $("teBtn").classList.toggle("active",l==="te");
-  $("tagline").innerText=t.tagline;$("locTitle").innerText=t.loc;
+  $("tagline").innerText=t.tagline;
+  $("authTitle").innerText=t.authTitle;$("nameLabel").innerText=t.name;
+  $("mobileLabel").innerText=t.mobile;$("sendOtpBtn").innerText=t.sendOtp;
+  $("otpLabel").innerText=t.otp;$("verifyBtn").innerText=t.verify;$("backBtn").innerText=t.back;
+  $("logoutBtn").innerText=t.logout;$("locTitle").innerText=t.loc;
+  if(currentUser)$("welcome").innerText=t.welcome+currentUser.name;
   ["c1","c2","c3","c4","c5","c6"].forEach(id=>$(id).innerText=t[id]);
   $("bunkHeading").innerText=t.bunkHeading;$("bunkText").innerText=t.bunkText;
   $("evTitle").innerText=t.evTitle;$("evText").innerText=t.evText;
@@ -119,8 +186,7 @@ function setLang(l){
   $("codLabel").innerText=t.cod;$("upiLabel").innerText=t.upi;
   $("payBtn").innerText=t.payNow;$("paidBtn").innerText=t.paymentDone;
   $("confirmBtn").innerText=t.confirm;
-  if(myLat===null)$("myLocation").innerText=t.getting;
-  else{showLocation();showBunks();}
+  if(myLat!==null){showLocation();showBunks();}
   calculate();
 }
 
@@ -141,6 +207,7 @@ function showLocation(){
 }
 
 function loadLocation(){
+  $("myLocation").innerText=TEXT[lang].getting;
   navigator.geolocation.getCurrentPosition(p=>{
     myLat=p.coords.latitude;myLng=p.coords.longitude;showLocation();showBunks();
   },()=>{$("myLocation").innerText=TEXT[lang].allow;},{enableHighAccuracy:true});
@@ -164,8 +231,7 @@ function selectBunk(i){
   $("orderSlot"+i).appendChild($("orderBox"));
   $("orderBox").classList.remove("hidden");
   $("orderTitle").innerText=selectedBunk.name;
-  calculate();
-  paymentChanged();
+  calculate();paymentChanged();
 }
 
 function calculate(){
@@ -180,9 +246,7 @@ function calculate(){
   const discount=litres>=5?10:0;
   const finalDelivery=deliverySubtotal-discount;
   const total=petrolAmount+finalDelivery;
-
   billData={litres,price,petrolAmount,base,distance,distanceCharge,deliverySubtotal,discount,finalDelivery,total};
-
   $("bill").innerHTML=`
     <div><span>${t.petrol} ${litres}L × ₹${price}</span><b>₹${petrolAmount}</b></div>
     <div><span>${t.base}</span><b>₹${base}</b></div>
@@ -194,9 +258,7 @@ function calculate(){
   return total;
 }
 
-function paymentMethod(){
-  return document.querySelector('input[name="payment"]:checked').value;
-}
+function paymentMethod(){return document.querySelector('input[name="payment"]:checked').value;}
 
 function paymentChanged(){
   const upi=paymentMethod()==="UPI";
@@ -209,9 +271,7 @@ function payUPI(){
   if(!selectedBunk)return alert(TEXT[lang].selectFirst);
   if(selectedBunk.upi.includes("X"))return alert(TEXT[lang].noUpi);
   $("paidBtn").classList.remove("hidden");
-  location.href="upi://pay?pa="+selectedBunk.upi+
-    "&pn="+encodeURIComponent(selectedBunk.name)+
-    "&am="+calculate()+"&cu=INR&tn=PetrolPoint%20Order";
+  location.href="upi://pay?pa="+selectedBunk.upi+"&pn="+encodeURIComponent(selectedBunk.name)+"&am="+calculate()+"&cu=INR&tn=PetrolPoint%20Order";
 }
 
 function confirmOrder(){
@@ -221,6 +281,8 @@ function confirmOrder(){
   const payment=paymentMethod()==="UPI"?"UPI - Payment Done":"Cash on Delivery";
   const msg=
 `⛽ PetrolPoint Order Confirmed
+Name: ${currentUser.name}
+Mobile: ${currentUser.mobile}
 Bunk: ${selectedBunk.name}
 Petrol: ${billData.litres}L × ₹${billData.price} = ₹${billData.petrolAmount}
 Base Delivery Charge: ₹${billData.base}
@@ -234,7 +296,9 @@ My Live Location: https://www.google.com/maps?q=${myLat},${myLng}`;
   window.open("https://wa.me/"+selectedBunk.whatsapp+"?text="+encodeURIComponent(msg));
 }
 
-setLang("en");loadLocation();
+setLang("en");
+const saved=localStorage.getItem("petrolpoint_user");
+if(saved){currentUser=JSON.parse(saved);openApp();}
 </script>
 </body>
 </html>
