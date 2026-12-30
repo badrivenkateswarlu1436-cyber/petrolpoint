@@ -33,6 +33,7 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:1
 .hidden{display:none}small{color:#555}
 #otpShow{background:#e8f5e9;padding:12px;border-radius:10px;text-align:center;font-weight:bold}
 .adminRow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+.bunkAdmin{background:#fff8ec;border:1px solid #ffd28a;border-radius:12px;padding:12px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -139,9 +140,7 @@ function orderCount(){
   if(!currentUser)return 0;
   return Number(localStorage.getItem("pp_orders_"+currentUser.mobile)||0);
 }
-function loyaltyDiscount(){
-  return (orderCount()+1)%6===0?10:0;
-}
+function loyaltyDiscount(){return (orderCount()+1)%6===0?10:0;}
 function showLoyalty(){
   const t=TEXT[lang],c=orderCount();
   const left=6-((c+1)%6||6);
@@ -174,18 +173,28 @@ function logout(){localStorage.removeItem("petrolpoint_user");location.reload();
 function openAdmin(){
   if(prompt("Enter Admin PIN")!==ADMIN_PIN)return alert("Wrong PIN");
   const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
-  const litres=orders.reduce((s,o)=>s+o.litres,0);
-  const baseEarn=orders.reduce((s,o)=>s+o.baseEarning,0);
-  const bunkComm=orders.reduce((s,o)=>s+o.bunkCommission,0);
+  let html="<h4>⛽ Bunk Wise Commission</h4>";
+  BUNKS.forEach(b=>{
+    const bo=orders.filter(o=>o.bunk===b.name);
+    const litres=bo.reduce((s,o)=>s+o.litres,0);
+    const baseEarn=bo.reduce((s,o)=>s+o.baseEarning,0);
+    const bunkComm=bo.reduce((s,o)=>s+o.bunkCommission,0);
+    const totalEarn=bo.reduce((s,o)=>s+o.myEarning,0);
+    html+=`
+    <div class="bunkAdmin">
+      <b>${b.name}</b><br><small>${b.brand}</small>
+      <div class="adminRow"><span>Orders</span><b>${bo.length}</b></div>
+      <div class="adminRow"><span>Litres</span><b>${litres}L</b></div>
+      <div class="adminRow"><span>Base Earning</span><b>₹${baseEarn}</b></div>
+      <div class="adminRow"><span>Bunk Commission (₹2/L)</span><b>₹${bunkComm}</b></div>
+      <div class="adminRow"><span>My Earning from this Bunk</span><b>₹${totalEarn}</b></div>
+    </div>`;
+  });
   const totalEarn=orders.reduce((s,o)=>s+o.myEarning,0);
-  $("adminData").innerHTML=`
-    <div class="adminRow"><span>Total Orders</span><b>${orders.length}</b></div>
-    <div class="adminRow"><span>Total Litres</span><b>${litres}L</b></div>
-    <div class="adminRow"><span>Base Earning (₹20/order - discount)</span><b>₹${baseEarn}</b></div>
-    <div class="adminRow"><span>Bunk Commission (₹2/litre)</span><b>₹${bunkComm}</b></div>
-    <div class="adminRow"><span>My Total Earnings</span><b>₹${totalEarn}</b></div>
-    <h4>Recent Orders</h4>`+
-    (orders.slice(-10).reverse().map(o=>`<div class="adminRow"><span>${o.name} - ${o.bunk}<br><small>${o.litres}L | Total ₹${o.total}</small></span><b>+₹${o.myEarning}</b></div>`).join("")||"<p>No orders yet</p>");
+  html+=`
+    <div class="adminRow"><span>Total Orders (All Bunks)</span><b>${orders.length}</b></div>
+    <div class="adminRow"><span>My Total Earnings</span><b>₹${totalEarn}</b></div>`;
+  $("adminData").innerHTML=html;
   $("adminBox").classList.remove("hidden");
   $("adminBox").scrollIntoView({behavior:"smooth"});
 }
@@ -295,7 +304,6 @@ function confirmOrder(){
   if(selectedBunk.whatsapp.includes("X"))return alert(TEXT[lang].noWhatsApp);
   calculate();
   const payment=paymentMethod()==="UPI"?"UPI - Payment Done":"Cash on Delivery";
-
   const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
   orders.push({name:currentUser.name,mobile:currentUser.mobile,bunk:selectedBunk.name,
     litres:billData.litres,total:billData.total,baseEarning:billData.baseEarning,
@@ -303,7 +311,6 @@ function confirmOrder(){
   localStorage.setItem("pp_all_orders",JSON.stringify(orders));
   localStorage.setItem("pp_orders_"+currentUser.mobile,orderCount()+1);
   showLoyalty();
-
   const msg=
 `⛽ PetrolPoint Order Confirmed
 Name: ${currentUser.name}
