@@ -21,12 +21,13 @@ header h1{margin:0;font-size:30px}
 .distance{color:green;font-weight:bold}
 .btn{border:0;border-radius:10px;padding:11px 13px;margin:8px 3px 0 0;font-weight:bold}
 .select{background:#ff9800;color:#fff}.dir{background:#eee}
+#orderBox{background:#fff8ec;border:1px solid #ffd28a;padding:16px;border-radius:16px;margin-top:14px}
 input[type=number]{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
 .main{width:100%;background:#25d366;color:#fff;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px}
 .blue{background:#0b3d91}
 .bill div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
 .bill .total{font-size:20px;font-weight:bold;border:0}
-.payoption{display:block;background:#f4f6f8;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
+.payoption{display:block;background:#fff;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
 .emergency a{display:block;background:#d32f2f;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
 .hidden{display:none}small{color:#555}
 </style>
@@ -64,7 +65,7 @@ input[type=number]{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;bo
     <a href="tel:100" id="call100"></a>
   </section>
 
-  <div id="orderBox" class="card hidden">
+  <div id="orderBox" class="hidden">
     <h3 id="orderTitle"></h3>
     <label id="litresLabel"></label>
     <input id="litres" type="number" value="5" min="1" oninput="calculate()">
@@ -118,7 +119,8 @@ function setLang(l){
   $("codLabel").innerText=t.cod;$("upiLabel").innerText=t.upi;
   $("payBtn").innerText=t.payNow;$("paidBtn").innerText=t.paymentDone;
   $("confirmBtn").innerText=t.confirm;
-  if(myLat===null)$("myLocation").innerText=t.getting;else{showLocation();showBunks();}
+  if(myLat===null)$("myLocation").innerText=t.getting;
+  else{showLocation();showBunks();}
   calculate();
 }
 
@@ -153,15 +155,17 @@ function showBunks(){
     <small>${b.brand}</small><br><small>${b.address}</small><br>
     <span class="distance">📍 ${b.distance.toFixed(1)} ${t.away}</span><br>
     <button class="btn select" onclick="selectBunk(${i})">${t.selectThis}</button>
-    <button class="btn dir" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}')">${t.directions}</button></div>`).join("");
+    <button class="btn dir" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}')">${t.directions}</button>
+    <div id="orderSlot${i}"></div></div>`).join("");
 }
 
 function selectBunk(i){
   selectedBunk=BUNKS[i];
+  $("orderSlot"+i).appendChild($("orderBox"));
   $("orderBox").classList.remove("hidden");
   $("orderTitle").innerText=selectedBunk.name;
-  calculate();paymentChanged();
-  $("orderBox").scrollIntoView({behavior:"smooth"});
+  calculate();
+  paymentChanged();
 }
 
 function calculate(){
