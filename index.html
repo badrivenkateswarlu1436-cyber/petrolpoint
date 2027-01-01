@@ -1,211 +1,385 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Petrol Point</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PetrolPoint</title>
 <style>
-body{font-family:Arial;background:linear-gradient(180deg,#000,#123);color:white;text-align:center;padding:20px;margin:0;min-height:100vh;box-sizing:border-box}
-h1{color:#00ff88;font-size:38px;margin:10px 0}
-.box{background:rgba(255,255,255,.1);padding:20px;border-radius:20px;margin:20px auto;max-width:380px}
-input,select,button{width:90%;padding:15px;margin:8px;border-radius:12px;border:none;font-size:18px;box-sizing:border-box}
-button{background:#00ff88;font-weight:bold;cursor:pointer;color:#000}
-.green{background:#25D366;color:#fff}
-.purple{background:#6a1b9a;color:#fff}
-.cash{background:#fff;color:#000}
-.grey{background:#444;color:#fff;width:auto;padding:10px 18px}
-.result{color:#00ff88;font-size:24px;font-weight:bold}
-.hidden{display:none}
-.menu button{margin:8px auto}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f6f8;color:#111}
+header{background:#0b3d91;color:#fff;padding:18px;text-align:center}
+header h1{margin:0;font-size:30px}
+.wrap{padding:14px;max-width:600px;margin:auto}
+.lang{text-align:right;margin-bottom:10px}
+.lang button{padding:8px 14px;border:0;border-radius:20px;background:#ddd;font-weight:bold}
+.lang button.active{background:#ff9800;color:#fff}
+.location,.card,#authBox,#adminBox{background:#fff;padding:16px;border-radius:16px;margin:12px 0;box-shadow:0 2px 8px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cat{background:#fff;border:0;border-radius:16px;padding:18px 5px;font-weight:bold;box-shadow:0 2px 8px #0001}
+.cat span{display:block;font-size:32px;margin-bottom:8px}
+.cat.active{background:#ff9800;color:#fff}
+.distance{color:green;font-weight:bold}
+.btn{border:0;border-radius:10px;padding:11px 13px;margin:8px 3px 0 0;font-weight:bold}
+.select{background:#ff9800;color:#fff}.dir{background:#eee}
+#orderBox{background:#fff8ec;border:1px solid #ffd28a;padding:16px;border-radius:16px;margin-top:14px}
+input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.main{width:100%;background:#25d366;color:#fff;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px}
+.blue{background:#0b3d91}.orange{background:#ff9800}
+.bill div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
+.bill .total{font-size:20px;font-weight:bold;border:0}
+.payoption{display:block;background:#fff;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
+.payoption input{width:auto}
+.emergency a{display:block;background:#d32f2f;color:#fff;text-decoration:none;text-align:center;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
+.hidden{display:none!important}small{color:#555}
+#otpShow{background:#e8f5e9;padding:12px;border-radius:10px;text-align:center;font-weight:bold}
+.adminRow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+.bunkAdmin{background:#fff8ec;border:1px solid #ffd28a;border-radius:12px;padding:12px;margin:10px 0}
+.userRow{background:#eef4ff;border-radius:12px;padding:12px;margin:8px 0}
 </style>
 </head>
 <body>
+<header><h1>⛽ PetrolPoint</h1><p id="tagline"></p></header>
 
-<h1>⛽ Petrol Point</h1>
-<p>Petrol aipoyinda? Daggara bunk nunchi delivery order cheyandi</p>
-
-<div id="home" class="box menu">
-  <button onclick="openPage('fuelPage')">⛽ Fuel Delivery</button>
-  <button onclick="openPage('mechanicPage')">🔧 Mechanic</button>
-  <button onclick="openPage('puncturePage')">🛞 Puncture</button>
-  <button onclick="openPage('towingPage')">🚛 Towing</button>
-  <button onclick="openPage('evPage')">⚡ EV Charging</button>
-</div>
-
-<div id="fuelPage" class="hidden">
-  <button class="grey" onclick="goBack()">⬅ Back</button>
-
-  <div class="box">
-    <h2>Fuel Delivery</h2>
-    <select id="fuel" onchange="showBunks()">
-      <option value="Petrol">Petrol</option>
-      <option value="Diesel">Diesel</option>
-    </select>
-    <input id="litres" type="number" value="5" min="1" placeholder="Enni litres?" oninput="showBunks()">
-    <p id="locationText">📍 Location kosam button nokkandi</p>
-    <button onclick="getLocation()">📍 Na Location Teesuko</button>
+<div class="wrap">
+  <div class="lang">
+    <button id="enBtn" class="active" onclick="setLang('en')">English</button>
+    <button id="teBtn" onclick="setLang('te')">తెలుగు</button>
   </div>
 
-  <div id="bunks"></div>
-</div>
+  <div id="authBox">
+    <h2 id="authTitle"></h2>
+    <div id="step1">
+      <label id="nameLabel"></label>
+      <input id="userName" type="text" placeholder="Your name">
+      <label id="mobileLabel"></label>
+      <input id="userMobile" type="tel" maxlength="10" placeholder="10 digit mobile number">
+      <button class="main orange" id="sendOtpBtn" onclick="sendOTP()"></button>
+    </div>
+    <div id="step2" class="hidden">
+      <p id="otpShow"></p>
+      <label id="otpLabel"></label>
+      <input id="userOtp" type="number" placeholder="Enter OTP">
+      <button class="main" id="verifyBtn" onclick="verifyOTP()"></button>
+      <button class="main blue" id="backBtn" onclick="backToStep1()"></button>
+    </div>
+  </div>
 
-<div id="mechanicPage" class="hidden">
-  <button class="grey" onclick="goBack()">⬅ Back</button>
-  <div class="box"><h2>🔧 Mechanic</h2><p>Real shops ikkada add cheyyali</p></div>
-</div>
+  <div id="mainApp" class="hidden">
+    <div class="location">
+      <b id="welcome"></b>
+      <button class="btn dir" style="float:right" onclick="logout()" id="logoutBtn"></button>
+      <div style="clear:both"></div>
+      <small id="loyaltyInfo"></small><br><br>
+      <b id="locTitle"></b><div id="myLocation"></div>
+      <button class="btn select" onclick="openAdmin()">👑 Admin</button>
+    </div>
 
-<div id="puncturePage" class="hidden">
-  <button class="grey" onclick="goBack()">⬅ Back</button>
-  <div class="box"><h2>🛞 Puncture</h2><p>Real shops ikkada add cheyyali</p></div>
-</div>
+    <div id="adminBox" class="hidden">
+      <button class="main blue" onclick="closeAdmin()">⬅ Back to Categories</button>
+      <h3>👑 Admin - My Earnings</h3>
+      <div id="adminData"></div>
+      <button class="main blue" onclick="closeAdmin()">Close</button>
+    </div>
 
-<div id="towingPage" class="hidden">
-  <button class="grey" onclick="goBack()">⬅ Back</button>
-  <div class="box"><h2>🚛 Towing</h2><p>Real shops ikkada add cheyyali</p></div>
-</div>
+    <div class="grid" id="catGrid">
+      <button class="cat active" onclick="showSection('bunks',this)"><span>⛽</span><i id="c1"></i></button>
+      <button class="cat" onclick="showSection('ev',this)"><span>🔌</span><i id="c2"></i></button>
+      <button class="cat" onclick="showSection('mechanic',this)"><span>🔧</span><i id="c3"></i></button>
+      <button class="cat" onclick="showSection('puncture',this)"><span>🛞</span><i id="c4"></i></button>
+      <button class="cat" onclick="showSection('towing',this)"><span>🚛</span><i id="c5"></i></button>
+      <button class="cat" onclick="showSection('emergency',this)"><span>🚨</span><i id="c6"></i></button>
+    </div>
 
-<div id="evPage" class="hidden">
-  <button class="grey" onclick="goBack()">⬅ Back</button>
-  <div class="box"><h2>⚡ EV Charging</h2><p>Charging stations ikkada add cheyyali</p></div>
+    <section id="bunks"><h2 id="bunkHeading"></h2><p id="bunkText"></p><div id="bunkList"></div></section>
+    <section id="ev" class="hidden"><div class="card"><h3 id="evTitle"></h3><p id="evText"></p></div></section>
+    <section id="mechanic" class="hidden"><div class="card"><h3 id="mechTitle"></h3><p id="mechText"></p></div></section>
+    <section id="puncture" class="hidden"><div class="card"><h3 id="puncTitle"></h3><p id="puncText"></p></div></section>
+    <section id="towing" class="hidden"><div class="card"><h3 id="towTitle"></h3><p id="towText"></p></div></section>
+
+    <section id="emergency" class="hidden emergency">
+      <h2 id="emTitle"></h2>
+      <a href="tel:108" id="call108"></a>
+      <a href="tel:112" id="call112"></a>
+      <a href="tel:100" id="call100"></a>
+    </section>
+
+    <div id="orderBox" class="hidden">
+      <h3 id="orderTitle"></h3>
+      <label id="litresLabel"></label>
+      <input id="litres" type="number" value="5" min="1" oninput="calculate()">
+      <label id="priceLabel"></label>
+      <input id="price" type="number" value="108" oninput="calculate()">
+      <h3 id="billTitle"></h3>
+      <div class="bill" id="bill"></div>
+      <h3 id="paymentTitle"></h3>
+      <label class="payoption"><input type="radio" name="payment" value="COD" checked onchange="paymentChanged()"> <span id="codLabel"></span></label>
+      <label class="payoption"><input type="radio" name="payment" value="UPI" onchange="paymentChanged()"> <span id="upiLabel"></span></label>
+      <button class="main blue hidden" id="payBtn" onclick="payUPI()"></button>
+      <button class="main hidden" id="paidBtn" onclick="confirmOrder()"></button>
+      <button class="main" id="confirmBtn" onclick="confirmOrder()"></button>
+    </div>
+  </div>
 </div>
 
 <script>
-const PRICES={Petrol:108,Diesel:95};
+const ADMIN_PIN="1234";
+const TEXT={
+en:{tagline:"Out of petrol? Don't worry, PetrolPoint is here",authTitle:"👤 Create Account",name:"Your Name",mobile:"Mobile Number",sendOtp:"📩 Send OTP",otp:"Enter OTP",verify:"✅ Verify OTP",back:"⬅ Back",enterName:"Please enter your name",enterMobile:"Please enter correct 10 digit mobile number",yourOtp:"Your OTP (testing only): ",wrongOtp:"Wrong OTP, try again",welcome:"👋 Welcome, ",logout:"Logout",loc:"📍 Your Location",getting:"Getting your location...",viewMap:"View on map",allow:"Please allow location permission",c1:"Petrol Bunk",c2:"EV Charging",c3:"Mechanic",c4:"Puncture",c5:"Towing",c6:"Emergency",bunkHeading:"⛽ Nearby Petrol Bunks",bunkText:"No vehicle? No problem. Place an order and the bunk will deliver petrol to you.",evTitle:"🔌 EV Charging",evText:"Nearby EV charging stations will appear here.",mechTitle:"🔧 Mechanic",mechText:"Nearby mechanic details will appear here.",puncTitle:"🛞 Puncture",puncText:"Nearby puncture shop details will appear here.",towTitle:"🚛 Towing",towText:"Nearby towing service details will appear here.",emTitle:"🚨 Emergency",call108:"📞 Call 108 - Ambulance",call112:"📞 Call 112 - Emergency",call100:"📞 Call 100 - Police",nearest:"⭐ Nearest",away:"km away",selectThis:"Select This",directions:"🧭 Directions",litres:"How many litres?",price:"Petrol price per litre ₹",bill:"🧾 Bill Details",petrol:"Petrol",base:"Base Delivery Charge",distanceCharge:"Distance Charge",deliverySubtotal:"Delivery Subtotal",discount:"Loyalty Discount (6th Order)",finalDelivery:"Final Delivery Charge",total:"Total Amount",payment:"Payment Option",cod:"💵 Cash on Delivery",upi:"📱 UPI",payNow:"💳 Pay with UPI",paymentDone:"✅ Payment Done - Confirm Order",confirm:"✅ Confirm Order on WhatsApp",selectFirst:"Please select a bunk first",noWhatsApp:"This bunk's WhatsApp number is not added yet",noUpi:"This bunk's UPI ID is not added yet",ordersDone:"Orders completed: ",nextDiscount:" | Next order is your 6th order, ₹10 discount!",moreForDiscount:" more orders for ₹10 loyalty discount"},
+te:{tagline:"పెట్రోల్ అయిపోయిందా? భయపడకు, PetrolPoint ఉంది",authTitle:"👤 అకౌంట్ సృష్టించండి",name:"మీ పేరు",mobile:"మొబైల్ నంబర్",sendOtp:"📩 OTP పంపండి",otp:"OTP నమోదు చేయండి",verify:"✅ OTP ధృవీకరించండి",back:"⬅ వెనక్కి",enterName:"దయచేసి మీ పేరు నమోదు చేయండి",enterMobile:"సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి",yourOtp:"మీ OTP (టెస్టింగ్ కోసం): ",wrongOtp:"తప్పు OTP, మళ్లీ ప్రయత్నించండి",welcome:"👋 స్వాగతం, ",logout:"లాగౌట్",loc:"📍 మీ లొకేషన్",getting:"మీ లొకేషన్ తీసుకుంటుంది...",viewMap:"మ్యాప్‌లో చూడండి",allow:"దయచేసి లొకేషన్ అనుమతి ఇవ్వండి",c1:"పెట్రోల్ బంక్",c2:"EV ఛార్జింగ్",c3:"మెకానిక్",c4:"పంక్చర్",c5:"టోయింగ్",c6:"అత్యవసరం",bunkHeading:"⛽ దగ్గరలోని పెట్రోల్ బంకులు",bunkText:"వాహనం లేకపోయినా పర్లేదు. ఆర్డర్ పెట్టండి, బంకు వాళ్లే వచ్చి పెట్రోల్ ఇస్తారు.",evTitle:"🔌 EV ఛార్జింగ్",evText:"దగ్గరలోని EV ఛార్జింగ్ స్టేషన్లు ఇక్కడ వస్తాయి.",mechTitle:"🔧 మెకానిక్",mechText:"దగ్గరలోని మెకానిక్ వివరాలు ఇక్కడ వస్తాయి.",puncTitle:"🛞 పంక్చర్",puncText:"దగ్గరలోని పంక్చర్ షాపు వివరాలు ఇక్కడ వస్తాయి.",towTitle:"🚛 టోయింగ్",towText:"దగ్గరలోని టోయింగ్ సర్వీస్ వివరాలు ఇక్కడ వస్తాయి.",emTitle:"🚨 అత్యవసరం",call108:"📞 108కు కాల్ చేయండి - అంబులెన్స్",call112:"📞 112కు కాల్ చేయండి - అత్యవసరం",call100:"📞 100కు కాల్ చేయండి - పోలీస్",nearest:"⭐ అత్యంత దగ్గర",away:"కి.మీ. దూరం",selectThis:"దీన్ని ఎంచుకోండి",directions:"🧭 దారి చూపించు",litres:"ఎన్ని లీటర్లు?",price:"లీటర్ పెట్రోల్ ధర ₹",bill:"🧾 బిల్లు వివరాలు",petrol:"పెట్రోల్",base:"బేస్ డెలివరీ ఛార్జీ",distanceCharge:"దూరం ఛార్జీ",deliverySubtotal:"డెలివరీ మొత్తం",discount:"లాయల్టీ డిస్కౌంట్ (6వ ఆర్డర్)",finalDelivery:"చివరి డెలివరీ ఛార్జీ",total:"మొత్తం",payment:"చెల్లింపు ఎంపిక",cod:"💵 డెలివరీ తర్వాత నగదు",upi:"📱 UPI",payNow:"💳 UPIతో చెల్లించండి",paymentDone:"✅ చెల్లింపు అయింది - ఆర్డర్ ఖరారు చేయండి",confirm:"✅ WhatsAppలో ఆర్డర్ ఖరారు చేయండి",selectFirst:"ముందు ఒక బంకును ఎంచుకోండి",noWhatsApp:"ఈ బంకు WhatsApp నంబర్ ఇంకా పెట్టలేదు",noUpi:"ఈ బంకు UPI ID ఇంకా పెట్టలేదు",ordersDone:"పూర్తయిన ఆర్డర్లు: ",nextDiscount:" | తదుపరి ఆర్డర్ మీ 6వ ఆర్డర్, ₹10 డిస్కౌంట్!",moreForDiscount:" ఆర్డర్ల తర్వాత ₹10 లాయల్టీ డిస్కౌంట్"}
+};
 
 const BUNKS=[
-  {
-    name:"SM Filling Station",
-    area:"Nandyal",
-    lat:15.4786,lng:78.4836,
-    whatsapp:"917032092084",
-    phonepe:"7032092084",
-    upiId:"7032092084@ybl"
-  },
-  {
-    name:"Indian Oil Petrol Bunk",
-    area:"Nandyal",
-    lat:15.4880,lng:78.4950,
-    whatsapp:"91XXXXXXXXXX",
-    phonepe:"XXXXXXXXXX",
-    upiId:"XXXXXXXXXX@ybl"
-  },
-  {
-    name:"HP Petrol Pump",
-    area:"Nandyal",
-    lat:15.4700,lng:78.4700,
-    whatsapp:"91XXXXXXXXXX",
-    phonepe:"XXXXXXXXXX",
-    upiId:"XXXXXXXXXX@ybl"
-  }
+{name:"M/s Surya Fuels",brand:"HP",address:"S No 252/2A, Poluru",lat:15.51105,lng:78.43289,whatsapp:"91XXXXXXXXXX",upi:"XXXX@upi"},
+{name:"IndianOil - Koratamaddi",brand:"IndianOil",address:"Survey No 126/C3, Koratamaddi, Gadivemula, Chidukur, AP 518511",lat:15.56069,lng:78.44031,whatsapp:"919704019239",upi:"XXXX@upi"},
+{name:"SM Filling Station",brand:"Bharat Petroleum",address:"Sy No 337, Udumalpuram, Nandyala, AP 518502",lat:15.47981,lng:78.44181,whatsapp:"917032092084",upi:"7032092084@ybl"},
+{name:"Venkatapuram Petrol Pump",brand:"Petrol Pump",address:"Venkatapuram, Udumalpuram, AP 518502",lat:15.48219,lng:78.43556,whatsapp:"91XXXXXXXXXX",upi:"XXXX@upi"}
 ];
 
-let myLat=null,myLng=null;
+let lang="en",myLat=null,myLng=null,selectedBunk=null,billData={},generatedOTP="",currentUser=null;
+const $=id=>document.getElementById(id);
 
-function openPage(id){
-  document.getElementById("home").classList.add("hidden");
-  ["fuelPage","mechanicPage","puncturePage","towingPage","evPage"]
-  .forEach(p=>document.getElementById(p).classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
-  if(id==="fuelPage")showBunks();
+function orderCount(){
+  if(!currentUser)return 0;
+  return Number(localStorage.getItem("pp_orders_"+currentUser.mobile)||0);
+}
+function loyaltyDiscount(){return (orderCount()+1)%6===0?10:0;}
+function showLoyalty(){
+  const t=TEXT[lang],c=orderCount();
+  const left=6-((c+1)%6||6);
+  $("loyaltyInfo").innerText=t.ordersDone+c+(left===0?t.nextDiscount:" | "+left+t.moreForDiscount);
+}
+function saveUserToList(){
+  if(!currentUser)return;
+  const users=JSON.parse(localStorage.getItem("pp_users")||"[]");
+  if(!users.find(u=>u.mobile===currentUser.mobile)){
+    users.push({name:currentUser.name,mobile:currentUser.mobile,date:new Date().toISOString()});
+    localStorage.setItem("pp_users",JSON.stringify(users));
+  }
 }
 
-function goBack(){
-  ["fuelPage","mechanicPage","puncturePage","towingPage","evPage"]
-  .forEach(p=>document.getElementById(p).classList.add("hidden"));
-  document.getElementById("home").classList.remove("hidden");
+function sendOTP(){
+  const t=TEXT[lang];
+  const name=$("userName").value.trim(),mobile=$("userMobile").value.trim();
+  if(!name)return alert(t.enterName);
+  if(!/^[6-9]\d{9}$/.test(mobile))return alert(t.enterMobile);
+  generatedOTP=String(Math.floor(1000+Math.random()*9000));
+  $("otpShow").innerText=t.yourOtp+generatedOTP;
+  $("step1").classList.add("hidden");$("step2").classList.remove("hidden");
+}
+function backToStep1(){$("step2").classList.add("hidden");$("step1").classList.remove("hidden");}
+function verifyOTP(){
+  if($("userOtp").value.trim()!==generatedOTP)return alert(TEXT[lang].wrongOtp);
+  currentUser={name:$("userName").value.trim(),mobile:$("userMobile").value.trim()};
+  localStorage.setItem("petrolpoint_user",JSON.stringify(currentUser));
+  saveUserToList();
+  openApp();
+}
+function openApp(){
+  saveUserToList();
+  $("authBox").classList.add("hidden");$("mainApp").classList.remove("hidden");
+  $("welcome").innerText=TEXT[lang].welcome+currentUser.name;
+  showLoyalty();loadLocation();
+}
+function logout(){localStorage.removeItem("petrolpoint_user");location.reload();}
+
+function openAdmin(){
+  if(prompt("Enter Admin PIN")!==ADMIN_PIN)return alert("Wrong PIN");
+  const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
+  const users=JSON.parse(localStorage.getItem("pp_users")||"[]");
+  let html="<h4>👥 Total Users: "+users.length+"</h4>";
+  if(users.length===0)html+="<p>Inka evaru account create cheyyaledhu</p>";
+  users.forEach((u,i)=>{
+    const d=u.date?new Date(u.date).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"-";
+    html+=`<div class="userRow"><b>${i+1}. ${u.name}</b><br>📱 ${u.mobile}<br><small>🕐 Account create chesindhi: ${d}</small></div>`;
+  });
+  html+="<h4>⛽ Bunk Wise Commission</h4>";
+  let gross=0,totalPending=0,totalSettled=0;
+  BUNKS.forEach((b,i)=>{
+    const bo=orders.filter(o=>o.bunk===b.name);
+    const litres=bo.reduce((s,o)=>s+o.litres,0);
+    const baseEarn=bo.reduce((s,o)=>s+o.baseEarning,0);
+    const bunkComm=bo.reduce((s,o)=>s+o.bunkCommission,0);
+    const totalEarn=bo.reduce((s,o)=>s+o.myEarning,0);
+    const settled=Number(localStorage.getItem("pp_settled_"+b.name)||0);
+    const pending=totalEarn-settled;
+    gross+=totalEarn;totalPending+=pending;totalSettled+=settled;
+    html+=`
+    <div class="bunkAdmin">
+      <b>${b.name}</b><br><small>${b.brand}</small>
+      <div class="adminRow"><span>Orders</span><b>${bo.length}</b></div>
+      <div class="adminRow"><span>Litres</span><b>${litres}L</b></div>
+      <div class="adminRow"><span>Base Earning</span><b>₹${baseEarn}</b></div>
+      <div class="adminRow"><span>Bunk Commission (₹2/L)</span><b>₹${bunkComm}</b></div>
+      <div class="adminRow"><span>My Earning from this Bunk</span><b>₹${totalEarn}</b></div>
+      <div class="adminRow"><span>✅ Settled (Received)</span><b>₹${settled}</b></div>
+      <div class="adminRow"><span>⏳ Pending (Bunk ivvalsindhi)</span><b>₹${pending}</b></div>
+      <button class="btn select" onclick="settleBunk(${i})">✅ Mark Settled</button>
+    </div>`;
+  });
+  html+=`
+    <div class="adminRow"><span>Total Orders (All Bunks)</span><b>${orders.length}</b></div>
+    <div class="adminRow"><span>✅ Total Settled</span><b>₹${totalSettled}</b></div>
+    <div class="adminRow"><span>⏳ Total Pending</span><b>₹${totalPending}</b></div>
+    <div class="adminRow" style="font-size:20px"><span>💰 Gross Earnings</span><b>₹${gross}</b></div>`;
+  $("adminData").innerHTML=html;
+  $("adminBox").classList.remove("hidden");
+  $("catGrid").classList.add("hidden");
+  ["bunks","ev","mechanic","puncture","towing","emergency"].forEach(x=>$(x).classList.add("hidden"));
+  $("adminBox").scrollIntoView({behavior:"smooth"});
 }
 
-function getLocation(){
-  navigator.geolocation.getCurrentPosition(function(pos){
-    myLat=pos.coords.latitude;
-    myLng=pos.coords.longitude;
-    document.getElementById("locationText").innerHTML="✅ Location dorikindi";
-    showBunks();
-  },function(){alert("Location permission ivvandi");});
+function closeAdmin(){
+  $("adminBox").classList.add("hidden");
+  $("catGrid").classList.remove("hidden");
+  $("bunks").classList.remove("hidden");
 }
 
-function distanceKm(lat1,lng1,lat2,lng2){
-  const R=6371;
-  const dLat=(lat2-lat1)*Math.PI/180;
-  const dLng=(lng2-lng1)*Math.PI/180;
-  const a=Math.sin(dLat/2)**2+
-  Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*
-  Math.sin(dLng/2)**2;
-  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+function settleBunk(i){
+  const b=BUNKS[i];
+  const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
+  const totalEarn=orders.filter(o=>o.bunk===b.name).reduce((s,o)=>s+o.myEarning,0);
+  const settled=Number(localStorage.getItem("pp_settled_"+b.name)||0);
+  const pending=totalEarn-settled;
+  if(pending<=0)return alert("Pending em ledhu ra");
+  const amt=Number(prompt(b.name+" nunchi entha vachindi?",pending));
+  if(!amt||amt<=0)return;
+  localStorage.setItem("pp_settled_"+b.name,settled+amt);
+  alert("₹"+amt+" settled ga mark chesa");
+  openAdmin();
 }
 
-function deliveryCharge(distance,litres){
-  let charge=20+(distance*10);
-  if(litres>=5)charge-=10;
-  return Math.round(charge);
+function setLang(l){
+  lang=l;const t=TEXT[l];
+  $("enBtn").classList.toggle("active",l==="en");$("teBtn").classList.toggle("active",l==="te");
+  $("tagline").innerText=t.tagline;$("authTitle").innerText=t.authTitle;
+  $("nameLabel").innerText=t.name;$("mobileLabel").innerText=t.mobile;
+  $("sendOtpBtn").innerText=t.sendOtp;$("otpLabel").innerText=t.otp;
+  $("verifyBtn").innerText=t.verify;$("backBtn").innerText=t.back;
+  $("logoutBtn").innerText=t.logout;$("locTitle").innerText=t.loc;
+  if(currentUser){$("welcome").innerText=t.welcome+currentUser.name;showLoyalty();}
+  ["c1","c2","c3","c4","c5","c6"].forEach(id=>$(id).innerText=t[id]);
+  $("bunkHeading").innerText=t.bunkHeading;$("bunkText").innerText=t.bunkText;
+  $("evTitle").innerText=t.evTitle;$("evText").innerText=t.evText;
+  $("mechTitle").innerText=t.mechTitle;$("mechText").innerText=t.mechText;
+  $("puncTitle").innerText=t.puncTitle;$("puncText").innerText=t.puncText;
+  $("towTitle").innerText=t.towTitle;$("towText").innerText=t.towText;
+  $("emTitle").innerText=t.emTitle;$("call108").innerText=t.call108;
+  $("call112").innerText=t.call112;$("call100").innerText=t.call100;
+  $("litresLabel").innerText=t.litres;$("priceLabel").innerText=t.price;
+  $("billTitle").innerText=t.bill;$("paymentTitle").innerText=t.payment;
+  $("codLabel").innerText=t.cod;$("upiLabel").innerText=t.upi;
+  $("payBtn").innerText=t.payNow;$("paidBtn").innerText=t.paymentDone;$("confirmBtn").innerText=t.confirm;
+  if(myLat!==null){showLocation();showBunks();}
+  calculate();
 }
 
+function showSection(id,btn){
+  ["bunks","ev","mechanic","puncture","towing","emergency"].forEach(x=>$(x).classList.toggle("hidden",x!==id));
+  document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));btn.classList.add("active");
+}
+function distanceKm(a,b,c,d){
+  const R=6371,dLat=(c-a)*Math.PI/180,dLng=(d-b)*Math.PI/180;
+  const x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+function showLocation(){
+  $("myLocation").innerHTML=myLat.toFixed(5)+", "+myLng.toFixed(5)+
+  ` <a target="_blank" href="https://www.google.com/maps?q=${myLat},${myLng}">${TEXT[lang].viewMap}</a>`;
+}
+function loadLocation(){
+  $("myLocation").innerText=TEXT[lang].getting;
+  navigator.geolocation.getCurrentPosition(p=>{
+    myLat=p.coords.latitude;myLng=p.coords.longitude;showLocation();showBunks();
+  },()=>{$("myLocation").innerText=TEXT[lang].allow;},{enableHighAccuracy:true});
+}
 function showBunks(){
-  const fuel=document.getElementById("fuel").value;
-  const litres=Number(document.getElementById("litres").value)||1;
-  const price=PRICES[fuel];
-
-  let list=BUNKS.map(b=>{
-    let dist=(myLat===null)?3:distanceKm(myLat,myLng,b.lat,b.lng);
-    let delivery=deliveryCharge(dist,litres);
-    let fuelAmount=litres*price;
-    let total=fuelAmount+delivery;
-    return {...b,dist,delivery,fuelAmount,total};
-  }).sort((a,b)=>a.dist-b.dist);
-
-  document.getElementById("bunks").innerHTML=list.map((b,i)=>`
-    <div class="box">
-      <h3>${i===0?"⭐ Daggara Bunk: ":""}${b.name}</h3>
-      <p>📍 ${b.area} • ${b.dist.toFixed(1)} KM dooram</p>
-      <p>📱 WhatsApp: ${b.whatsapp.replace("91","")}</p>
-      <p>💜 PhonePe: ${b.phonepe}</p>
-      <p>${fuel} ${litres}L × ₹${price} = ₹${b.fuelAmount}</p>
-      <p>🚚 Delivery charge = ₹${b.delivery}</p>
-      <p class="result">Total = ₹${b.total}</p>
-
-      <button onclick="window.location.href='tel:+${b.whatsapp}'">📞 Call Chey</button>
-
-      <button class="cash" onclick="orderWhatsApp('${b.name}','${b.whatsapp}',${b.dist.toFixed(1)},${b.delivery},${b.total},'Cash on Delivery')">💵 Cash on Delivery</button>
-
-      <button class="purple" onclick="payPhonePe('${b.upiId}','${b.name}',${b.total})">PhonePe Pay</button>
-
-      <button class="green" onclick="orderWhatsApp('${b.name}','${b.whatsapp}',${b.dist.toFixed(1)},${b.delivery},${b.total},'PhonePe')">WhatsApp Order</button>
-    </div>
-  `).join("");
+  const t=TEXT[lang];
+  BUNKS.forEach(b=>b.distance=distanceKm(myLat,myLng,b.lat,b.lng));
+  BUNKS.sort((a,b)=>a.distance-b.distance);
+  $("bunkList").innerHTML=BUNKS.map((b,i)=>`
+    <div class="card"><b>${b.name}</b> ${i===0?t.nearest:""}<br>
+    <small>${b.brand}</small><br><small>${b.address}</small><br>
+    <span class="distance">📍 ${b.distance.toFixed(1)} ${t.away}</span><br>
+    <button class="btn select" onclick="selectBunk(${i})">${t.selectThis}</button>
+    <button class="btn dir" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${b.lat},${b.lng}')">${t.directions}</button>
+    <div id="orderSlot${i}"></div></div>`).join("");
 }
-
-function orderWhatsApp(bunkName,whatsapp,dist,delivery,total,payment){
-  if(whatsapp.includes("X")){
-    alert("Ee bunk WhatsApp number inka add cheyyaledu");
-    return;
-  }
-  const fuel=document.getElementById("fuel").value;
-  const litres=document.getElementById("litres").value;
-  let loc=(myLat===null)?"Location ivvaledu":
-  `https://maps.google.com/?q=${myLat},${myLng}`;
-
-  let msg=`Anna, naaku ${fuel} delivery kavali.
-Bunk: ${bunkName}
-Litres: ${litres}L
-Distance: ${dist} KM
-Delivery charge: ₹${delivery}
-Total: ₹${total}
+function selectBunk(i){
+  selectedBunk=BUNKS[i];
+  $("orderSlot"+i).appendChild($("orderBox"));
+  $("orderBox").classList.remove("hidden");
+  $("orderTitle").innerText=selectedBunk.name;
+  calculate();paymentChanged();
+}
+function calculate(){
+  const t=TEXT[lang];
+  const litres=Number($("litres").value||0),price=Number($("price").value||0);
+  const petrolAmount=litres*price,base=20;
+  const distance=selectedBunk?selectedBunk.distance:0;
+  const distanceCharge=Math.round(distance*10);
+  const deliverySubtotal=base+distanceCharge;
+  const discount=loyaltyDiscount();
+  const finalDelivery=deliverySubtotal-discount;
+  const total=petrolAmount+finalDelivery;
+  const bunkCommission=litres*2;
+  const baseEarning=base-discount;
+  const myEarning=baseEarning+bunkCommission;
+  billData={litres,price,petrolAmount,base,distance,distanceCharge,deliverySubtotal,discount,finalDelivery,total,bunkCommission,baseEarning,myEarning};
+  $("bill").innerHTML=`
+    <div><span>${t.petrol} ${litres}L × ₹${price}</span><b>₹${petrolAmount}</b></div>
+    <div><span>${t.base}</span><b>₹${base}</b></div>
+    <div><span>${t.distanceCharge} (${distance.toFixed(1)} KM × ₹10)</span><b>₹${distanceCharge}</b></div>
+    <div><span>${t.deliverySubtotal}</span><b>₹${deliverySubtotal}</b></div>
+    <div><span>${t.discount}</span><b>-₹${discount}</b></div>
+    <div><span>${t.finalDelivery}</span><b>₹${finalDelivery}</b></div>
+    <div class="total"><span>${t.total}</span><span>₹${total}</span></div>`;
+  return total;
+}
+function paymentMethod(){return document.querySelector('input[name="payment"]:checked').value;}
+function paymentChanged(){
+  const upi=paymentMethod()==="UPI";
+  $("payBtn").classList.toggle("hidden",!upi);
+  $("paidBtn").classList.add("hidden");
+  $("confirmBtn").classList.toggle("hidden",upi);
+}
+function payUPI(){
+  if(!selectedBunk)return alert(TEXT[lang].selectFirst);
+  if(selectedBunk.upi.includes("X"))return alert(TEXT[lang].noUpi);
+  $("paidBtn").classList.remove("hidden");
+  location.href="upi://pay?pa="+selectedBunk.upi+"&pn="+encodeURIComponent(selectedBunk.name)+"&am="+calculate()+"&cu=INR&tn=PetrolPoint%20Order";
+}
+function confirmOrder(){
+  if(!selectedBunk)return alert(TEXT[lang].selectFirst);
+  if(selectedBunk.whatsapp.includes("X"))return alert(TEXT[lang].noWhatsApp);
+  calculate();
+  const payment=paymentMethod()==="UPI"?"UPI - Payment Done":"Cash on Delivery";
+  const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
+  orders.push({name:currentUser.name,mobile:currentUser.mobile,bunk:selectedBunk.name,
+    litres:billData.litres,total:billData.total,baseEarning:billData.baseEarning,
+    bunkCommission:billData.bunkCommission,myEarning:billData.myEarning,date:new Date().toISOString()});
+  localStorage.setItem("pp_all_orders",JSON.stringify(orders));
+  localStorage.setItem("pp_orders_"+currentUser.mobile,orderCount()+1);
+  showLoyalty();
+  const msg=
+`⛽ PetrolPoint Order Confirmed
+Name: ${currentUser.name}
+Mobile: ${currentUser.mobile}
+Bunk: ${selectedBunk.name}
+Petrol: ${billData.litres}L × ₹${billData.price} = ₹${billData.petrolAmount}
+Base Delivery Charge: ₹${billData.base}
+Distance Charge (${billData.distance.toFixed(1)} KM × ₹10): ₹${billData.distanceCharge}
+Delivery Subtotal: ₹${billData.deliverySubtotal}
+Loyalty Discount: -₹${billData.discount}
+Final Delivery Charge: ₹${billData.finalDelivery}
+Total Amount: ₹${billData.total}
 Payment: ${payment}
-Na location: ${loc}`;
-
-  window.open(`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`,"_blank");
+My Live Location: https://www.google.com/maps?q=${myLat},${myLng}`;
+  window.open("https://wa.me/"+selectedBunk.whatsapp+"?text="+encodeURIComponent(msg));
 }
 
-function payPhonePe(upiId,bunkName,total){
-  if(upiId.includes("X")){
-    alert("Ee bunk PhonePe number inka add cheyyaledu");
-    return;
-  }
-  window.location.href=
-  `upi://pay?pa=${upiId}&pn=${encodeURIComponent(bunkName)}&am=${total}&cu=INR`;
-}
-
-showBunks();
+setLang("en");
+const saved=localStorage.getItem("petrolpoint_user");
+if(saved){currentUser=JSON.parse(saved);openApp();}
 </script>
 </body>
 </html>
