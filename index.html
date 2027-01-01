@@ -1,53 +1,49 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PetrolPoint</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petrol Point</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6f8;margin:0;padding:16px}
-h1{text-align:center;color:#e65100;margin-bottom:4px}
-.sub{text-align:center;margin-top:0}
-.card{background:#fff;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px #0002}
-button{background:#e65100;color:#fff;border:0;padding:12px 16px;border-radius:10px;font-size:16px;margin:6px 4px 0 0;cursor:pointer}
-.green{background:#25D366}.blue{background:#1976d2}.purple{background:#6a1b9a}.grey{background:#555}.cash{background:#2e7d32}
-select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
-.total{font-size:20px;font-weight:bold;color:#2e7d32}
-.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.menu button{margin:0;padding:18px 8px}
+body{font-family:Arial;background:linear-gradient(180deg,#000,#123);color:white;text-align:center;padding:20px;margin:0;min-height:100vh;box-sizing:border-box}
+h1{color:#00ff88;font-size:38px;margin:10px 0}
+.box{background:rgba(255,255,255,.1);padding:20px;border-radius:20px;margin:20px auto;max-width:380px}
+input,select,button{width:90%;padding:15px;margin:8px;border-radius:12px;border:none;font-size:18px;box-sizing:border-box}
+button{background:#00ff88;font-weight:bold;cursor:pointer;color:#000}
+.green{background:#25D366;color:#fff}
+.purple{background:#6a1b9a;color:#fff}
+.cash{background:#fff;color:#000}
+.grey{background:#444;color:#fff;width:auto;padding:10px 18px}
+.result{color:#00ff88;font-size:24px;font-weight:bold}
 .hidden{display:none}
+.menu button{margin:8px auto}
 </style>
 </head>
 <body>
 
-<h1>⛽ PetrolPoint</h1>
-<p class="sub">Petrol aipoyinda? Daggara bunk nunchi delivery order cheyandi</p>
+<h1>⛽ Petrol Point</h1>
+<p>Petrol aipoyinda? Daggara bunk nunchi delivery order cheyandi</p>
 
-<div id="home" class="card">
-  <div class="menu">
-    <button onclick="openPage('fuelPage')">⛽ Fuel Delivery</button>
-    <button onclick="openPage('mechanicPage')">🔧 Mechanic</button>
-    <button onclick="openPage('puncturePage')">🛞 Puncture</button>
-    <button onclick="openPage('towingPage')">🚛 Towing</button>
-    <button onclick="openPage('evPage')">⚡ EV Charging</button>
-  </div>
+<div id="home" class="box menu">
+  <button onclick="openPage('fuelPage')">⛽ Fuel Delivery</button>
+  <button onclick="openPage('mechanicPage')">🔧 Mechanic</button>
+  <button onclick="openPage('puncturePage')">🛞 Puncture</button>
+  <button onclick="openPage('towingPage')">🚛 Towing</button>
+  <button onclick="openPage('evPage')">⚡ EV Charging</button>
 </div>
 
 <div id="fuelPage" class="hidden">
   <button class="grey" onclick="goBack()">⬅ Back</button>
 
-  <div class="card">
-    <label><b>Fuel type</b></label>
+  <div class="box">
+    <h2>Fuel Delivery</h2>
     <select id="fuel" onchange="showBunks()">
       <option value="Petrol">Petrol</option>
       <option value="Diesel">Diesel</option>
     </select>
-
-    <label><b>Enni litres kavali?</b></label>
-    <input id="litres" type="number" value="5" min="1" oninput="showBunks()">
-
-    <p id="locationText">📍 Mee location kosam kindha button nokkandi</p>
-    <button class="blue" onclick="getLocation()">📍 Na Location Teesuko</button>
+    <input id="litres" type="number" value="5" min="1" placeholder="Enni litres?" oninput="showBunks()">
+    <p id="locationText">📍 Location kosam button nokkandi</p>
+    <button onclick="getLocation()">📍 Na Location Teesuko</button>
   </div>
 
   <div id="bunks"></div>
@@ -55,33 +51,32 @@ select,input{width:100%;padding:12px;margin:8px 0;font-size:16px;border:1px soli
 
 <div id="mechanicPage" class="hidden">
   <button class="grey" onclick="goBack()">⬅ Back</button>
-  <div class="card"><h3>🔧 Mechanic</h3><p>Real shops ikkada add cheyyali</p></div>
+  <div class="box"><h2>🔧 Mechanic</h2><p>Real shops ikkada add cheyyali</p></div>
 </div>
 
 <div id="puncturePage" class="hidden">
   <button class="grey" onclick="goBack()">⬅ Back</button>
-  <div class="card"><h3>🛞 Puncture</h3><p>Real shops ikkada add cheyyali</p></div>
+  <div class="box"><h2>🛞 Puncture</h2><p>Real shops ikkada add cheyyali</p></div>
 </div>
 
 <div id="towingPage" class="hidden">
   <button class="grey" onclick="goBack()">⬅ Back</button>
-  <div class="card"><h3>🚛 Towing</h3><p>Real shops ikkada add cheyyali</p></div>
+  <div class="box"><h2>🚛 Towing</h2><p>Real shops ikkada add cheyyali</p></div>
 </div>
 
 <div id="evPage" class="hidden">
   <button class="grey" onclick="goBack()">⬅ Back</button>
-  <div class="card"><h3>⚡ EV Charging</h3><p>Charging stations ikkada add cheyyali</p></div>
+  <div class="box"><h2>⚡ EV Charging</h2><p>Charging stations ikkada add cheyyali</p></div>
 </div>
 
 <script>
-const PRICES = { Petrol:108, Diesel:95 };
+const PRICES={Petrol:108,Diesel:95};
 
-const BUNKS = [
+const BUNKS=[
   {
     name:"SM Filling Station",
     area:"Nandyal",
-    lat:15.4786,
-    lng:78.4836,
+    lat:15.4786,lng:78.4836,
     whatsapp:"917032092084",
     phonepe:"7032092084",
     upiId:"7032092084@ybl"
@@ -89,8 +84,7 @@ const BUNKS = [
   {
     name:"Indian Oil Petrol Bunk",
     area:"Nandyal",
-    lat:15.4880,
-    lng:78.4950,
+    lat:15.4880,lng:78.4950,
     whatsapp:"91XXXXXXXXXX",
     phonepe:"XXXXXXXXXX",
     upiId:"XXXXXXXXXX@ybl"
@@ -98,27 +92,26 @@ const BUNKS = [
   {
     name:"HP Petrol Pump",
     area:"Nandyal",
-    lat:15.4700,
-    lng:78.4700,
+    lat:15.4700,lng:78.4700,
     whatsapp:"91XXXXXXXXXX",
     phonepe:"XXXXXXXXXX",
     upiId:"XXXXXXXXXX@ybl"
   }
 ];
 
-let myLat=null, myLng=null;
+let myLat=null,myLng=null;
 
 function openPage(id){
   document.getElementById("home").classList.add("hidden");
   ["fuelPage","mechanicPage","puncturePage","towingPage","evPage"]
-    .forEach(p=>document.getElementById(p).classList.add("hidden"));
+  .forEach(p=>document.getElementById(p).classList.add("hidden"));
   document.getElementById(id).classList.remove("hidden");
-  if(id==="fuelPage") showBunks();
+  if(id==="fuelPage")showBunks();
 }
 
 function goBack(){
   ["fuelPage","mechanicPage","puncturePage","towingPage","evPage"]
-    .forEach(p=>document.getElementById(p).classList.add("hidden"));
+  .forEach(p=>document.getElementById(p).classList.add("hidden"));
   document.getElementById("home").classList.remove("hidden");
 }
 
@@ -128,9 +121,7 @@ function getLocation(){
     myLng=pos.coords.longitude;
     document.getElementById("locationText").innerHTML="✅ Location dorikindi";
     showBunks();
-  },function(){
-    alert("Location permission ivvandi");
-  });
+  },function(){alert("Location permission ivvandi");});
 }
 
 function distanceKm(lat1,lng1,lat2,lng2){
@@ -138,14 +129,14 @@ function distanceKm(lat1,lng1,lat2,lng2){
   const dLat=(lat2-lat1)*Math.PI/180;
   const dLng=(lng2-lng1)*Math.PI/180;
   const a=Math.sin(dLat/2)**2+
-    Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*
-    Math.sin(dLng/2)**2;
+  Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*
+  Math.sin(dLng/2)**2;
   return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
 }
 
 function deliveryCharge(distance,litres){
   let charge=20+(distance*10);
-  if(litres>=5) charge-=10;
+  if(litres>=5)charge-=10;
   return Math.round(charge);
 }
 
@@ -163,14 +154,14 @@ function showBunks(){
   }).sort((a,b)=>a.dist-b.dist);
 
   document.getElementById("bunks").innerHTML=list.map((b,i)=>`
-    <div class="card">
+    <div class="box">
       <h3>${i===0?"⭐ Daggara Bunk: ":""}${b.name}</h3>
       <p>📍 ${b.area} • ${b.dist.toFixed(1)} KM dooram</p>
       <p>📱 WhatsApp: ${b.whatsapp.replace("91","")}</p>
       <p>💜 PhonePe: ${b.phonepe}</p>
       <p>${fuel} ${litres}L × ₹${price} = ₹${b.fuelAmount}</p>
       <p>🚚 Delivery charge = ₹${b.delivery}</p>
-      <p class="total">Total = ₹${b.total}</p>
+      <p class="result">Total = ₹${b.total}</p>
 
       <button onclick="window.location.href='tel:+${b.whatsapp}'">📞 Call Chey</button>
 
@@ -188,11 +179,10 @@ function orderWhatsApp(bunkName,whatsapp,dist,delivery,total,payment){
     alert("Ee bunk WhatsApp number inka add cheyyaledu");
     return;
   }
-
   const fuel=document.getElementById("fuel").value;
   const litres=document.getElementById("litres").value;
   let loc=(myLat===null)?"Location ivvaledu":
-    `https://maps.google.com/?q=${myLat},${myLng}`;
+  `https://maps.google.com/?q=${myLat},${myLng}`;
 
   let msg=`Anna, naaku ${fuel} delivery kavali.
 Bunk: ${bunkName}
@@ -212,7 +202,7 @@ function payPhonePe(upiId,bunkName,total){
     return;
   }
   window.location.href=
-    `upi://pay?pa=${upiId}&pn=${encodeURIComponent(bunkName)}&am=${total}&cu=INR`;
+  `upi://pay?pa=${upiId}&pn=${encodeURIComponent(bunkName)}&am=${total}&cu=INR`;
 }
 
 showBunks();
