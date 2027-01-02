@@ -24,7 +24,7 @@ header h1{margin:0;font-size:30px}
 #orderBox{background:#fff8ec;border:1px solid #ffd28a;padding:16px;border-radius:16px;margin-top:14px}
 input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
 .main{width:100%;background:#25d366;color:#fff;border:0;padding:15px;border-radius:12px;font-size:17px;font-weight:bold;margin-top:10px}
-.blue{background:#0b3d91}.orange{background:#ff9800}
+.blue{background:#0b3d91}.orange{background:#ff9800}.red{background:#d32f2f}
 .bill div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee}
 .bill .total{font-size:20px;font-weight:bold;border:0}
 .payoption{display:block;background:#fff;padding:14px;border-radius:12px;margin:9px 0;font-weight:bold}
@@ -75,6 +75,7 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:1
 <h3>👑 Admin - My Earnings</h3>
 <div id="adminData"></div>
 <button class="main blue" onclick="closeAdmin()">Close</button>
+<button class="main red" onclick="lockAdmin()">🔒 Lock Admin</button>
 </div>
 <div class="grid" id="catGrid">
 <button class="cat active" onclick="showSection('bunks',this)"><span>⛽</span><i id="c1"></i></button>
@@ -114,6 +115,7 @@ input{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;border-radius:1
 </div>
 <script>
 const ADMIN_PIN="1234";
+let adminUnlocked=false;
 const TEXT={
 en:{tagline:"Out of petrol? Don't worry, PetrolPoint is here",authTitle:"👤 Create Account",name:"Your Name",mobile:"Mobile Number",sendOtp:"📩 Send OTP",otp:"Enter OTP",verify:"✅ Verify OTP",back:"⬅ Back",enterName:"Please enter your name",enterMobile:"Please enter correct 10 digit mobile number",yourOtp:"Your OTP (testing only): ",wrongOtp:"Wrong OTP, try again",welcome:"👋 Welcome, ",logout:"Logout",loc:"📍 Your Location",getting:"Getting your location...",viewMap:"View on map",allow:"Please allow location permission",c1:"Petrol Bunk",c2:"EV Charging",c3:"Mechanic",c4:"Puncture",c5:"Towing",c6:"Emergency",bunkHeading:"⛽ Nearby Petrol Bunks",bunkText:"No vehicle? No problem. Place an order and the bunk will deliver petrol to you.",evTitle:"🔌 EV Charging",evText:"Nearby EV charging stations will appear here.",mechTitle:"🔧 Mechanic",mechText:"Nearby mechanic details will appear here.",puncTitle:"🛞 Puncture",puncText:"Nearby puncture shop details will appear here.",towTitle:"🚛 Towing",towText:"Nearby towing service details will appear here.",emTitle:"🚨 Emergency",call108:"📞 Call 108 - Ambulance",call112:"📞 Call 112 - Emergency",call100:"📞 Call 100 - Police",nearest:"⭐ Nearest",away:"km away",selectThis:"Select This",directions:"🧭 Directions",litres:"How many litres?",price:"Petrol price per litre ₹",bill:"🧾 Bill Details",petrol:"Petrol",base:"Base Delivery Charge",distanceCharge:"Distance Charge",deliverySubtotal:"Delivery Subtotal",discount:"Loyalty Discount (6th Order)",finalDelivery:"Final Delivery Charge",total:"Total Amount",payment:"Payment Option",cod:"💵 Cash on Delivery",upi:"📱 UPI",payNow:"💳 Pay with UPI",paymentDone:"✅ Payment Done - Confirm Order",confirm:"✅ Confirm Order on WhatsApp",selectFirst:"Please select a bunk first",noWhatsApp:"This bunk's WhatsApp number is not added yet",noUpi:"This bunk's UPI ID is not added yet",ordersDone:"Orders completed: ",nextDiscount:" | Next order is your 6th order, ₹10 discount!",moreForDiscount:" more orders for ₹10 loyalty discount"},
 te:{tagline:"పెట్రోల్ అయిపోయిందా? భయపడకు, PetrolPoint ఉంది",authTitle:"👤 అకౌంట్ సృష్టించండి",name:"మీ పేరు",mobile:"మొబైల్ నంబర్",sendOtp:"📩 OTP పంపండి",otp:"OTP నమోదు చేయండి",verify:"✅ OTP ధృవీకరించండి",back:"⬅ వెనక్కి",enterName:"దయచేసి మీ పేరు నమోదు చేయండి",enterMobile:"సరైన 10 అంకెల మొబైల్ నంబర్ నమోదు చేయండి",yourOtp:"మీ OTP (టెస్టింగ్ కోసం): ",wrongOtp:"తప్పు OTP, మళ్లీ ప్రయత్నించండి",welcome:"👋 స్వాగతం, ",logout:"లాగౌట్",loc:"📍 మీ లొకేషన్",getting:"మీ లొకేషన్ తీసుకుంటుంది...",viewMap:"మ్యాప్‌లో చూడండి",allow:"దయచేసి లొకేషన్ అనుమతి ఇవ్వండి",c1:"పెట్రోల్ బంక్",c2:"EV ఛార్జింగ్",c3:"మెకానిక్",c4:"పంక్చర్",c5:"టోయింగ్",c6:"అత్యవసరం",bunkHeading:"⛽ దగ్గరలోని పెట్రోల్ బంకులు",bunkText:"వాహనం లేకపోయినా పర్లేదు. ఆర్డర్ పెట్టండి, బంకు వాళ్లే వచ్చి పెట్రోల్ ఇస్తారు.",evTitle:"🔌 EV ఛార్జింగ్",evText:"దగ్గరలోని EV ఛార్జింగ్ స్టేషన్లు ఇక్కడ వస్తాయి.",mechTitle:"🔧 మెకానిక్",mechText:"దగ్గరలోని మెకానిక్ వివరాలు ఇక్కడ వస్తాయి.",puncTitle:"🛞 పంక్చర్",puncText:"దగ్గరలోని పంక్చర్ షాపు వివరాలు ఇక్కడ వస్తాయి.",towTitle:"🚛 టోయింగ్",towText:"దగ్గరలోని టోయింగ్ సర్వీస్ వివరాలు ఇక్కడ వస్తాయి.",emTitle:"🚨 అత్యవసరం",call108:"📞 108కు కాల్ చేయండి - అంబులెన్స్",call112:"📞 112కు కాల్ చేయండి - అత్యవసరం",call100:"📞 100కు కాల్ చేయండి - పోలీస్",nearest:"⭐ అత్యంత దగ్గర",away:"కి.మీ. దూరం",selectThis:"దీన్ని ఎంచుకోండి",directions:"🧭 దారి చూపించు",litres:"ఎన్ని లీటర్లు?",price:"లీటర్ పెట్రోల్ ధర ₹",bill:"🧾 బిల్లు వివరాలు",petrol:"పెట్రోల్",base:"బేస్ డెలివరీ ఛార్జీ",distanceCharge:"దూరం ఛార్జీ",deliverySubtotal:"డెలివరీ మొత్తం",discount:"లాయల్టీ డిస్కౌంట్ (6వ ఆర్డర్)",finalDelivery:"చివరి డెలివరీ ఛార్జీ",total:"మొత్తం",payment:"చెల్లింపు ఎంపిక",cod:"💵 డెలివరీ తర్వాత నగదు",upi:"📱 UPI",payNow:"💳 UPIతో చెల్లించండి",paymentDone:"✅ చెల్లింపు అయింది - ఆర్డర్ ఖరారు చేయండి",confirm:"✅ WhatsAppలో ఆర్డర్ ఖరారు చేయండి",selectFirst:"ముందు ఒక బంకును ఎంచుకోండి",noWhatsApp:"ఈ బంకు WhatsApp నంబర్ ఇంకా పెట్టలేదు",noUpi:"ఈ బంకు UPI ID ఇంకా పెట్టలేదు",ordersDone:"పూర్తయిన ఆర్డర్లు: ",nextDiscount:" | తదుపరి ఆర్డర్ మీ 6వ ఆర్డర్, ₹10 డిస్కౌంట్!",moreForDiscount:" ఆర్డర్ల తర్వాత ₹10 లాయల్టీ డిస్కౌంట్"}
@@ -134,9 +136,12 @@ function sendOTP(){const t=TEXT[lang];const name=$("userName").value.trim(),mobi
 function backToStep1(){$("step2").classList.add("hidden");$("step1").classList.remove("hidden");}
 function verifyOTP(){if($("userOtp").value.trim()!==generatedOTP)return alert(TEXT[lang].wrongOtp);currentUser={name:$("userName").value.trim(),mobile:$("userMobile").value.trim()};localStorage.setItem("petrolpoint_user",JSON.stringify(currentUser));saveUserToList();openApp();}
 function openApp(){saveUserToList();$("authBox").classList.add("hidden");$("mainApp").classList.remove("hidden");$("welcome").innerText=TEXT[lang].welcome+currentUser.name;showLoyalty();loadLocation();}
-function logout(){localStorage.removeItem("petrolpoint_user");location.reload();}
+function logout(){adminUnlocked=false;localStorage.removeItem("petrolpoint_user");location.reload();}
 function openAdmin(){
+if(!adminUnlocked){
 if(prompt("Enter Admin PIN")!==ADMIN_PIN)return alert("Wrong PIN");
+adminUnlocked=true;
+}
 const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
 const users=JSON.parse(localStorage.getItem("pp_users")||"[]");
 let html="<h4>👥 Total Users: "+users.length+"</h4>";
@@ -173,6 +178,7 @@ $("catGrid").classList.add("hidden");
 $("adminBox").scrollIntoView({behavior:"smooth"});
 }
 function closeAdmin(){$("adminBox").classList.add("hidden");$("catGrid").classList.remove("hidden");$("bunks").classList.remove("hidden");}
+function lockAdmin(){adminUnlocked=false;closeAdmin();alert("Admin lock ayindi ra");}
 function settleBunk(i){
 const b=BUNKS[i];
 const orders=JSON.parse(localStorage.getItem("pp_all_orders")||"[]");
